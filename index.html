@@ -1,0 +1,4625 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="aluminum" data-scene="code" data-phase="focus" data-status="idle">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHRONODECK · 本地专注工作台</title>
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23EAE8E2' stroke='%23B8B4AB' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%230B63E6'/%3E%3C/svg%3E" />
+  <style>
+    /* ==========================================================================
+       CHRONODECK CW-01 — INDUSTRIAL HARDWARE DESIGN SYSTEM
+       Anodized Aluminum (Default) + Matte Charcoal Studio Console
+       100% Offline · Zero External Assets · WCAG AA Contrast
+       ========================================================================== */
+    :root {
+      color-scheme: light;
+      /* Fonts: 100% Offline Technical Sans + Tabular Monospace */
+      --font-sans: "PingFang SC", "Microsoft YaHei UI", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Mono", "SF Mono", "Consolas", "Menlo", ui-monospace, monospace;
+
+      /* Radii & Spacing */
+      --r-chassis: 20px;
+      --r-bay: 12px;
+      --r-key: 8px;
+      --r-pill: 999px;
+
+      /* Scene & Signal Colors (Aluminum Light Mode — WCAG AA verified) */
+      --code-color: #0B63E6;
+      --code-color-hover: #0952C2;
+      --code-soft: rgba(11, 99, 230, 0.11);
+      --code-glow: rgba(11, 99, 230, 0.45);
+
+      --video-color: #E04B16;
+      --video-color-hover: #C63E0E;
+      --video-soft: rgba(224, 75, 22, 0.12);
+      --video-glow: rgba(224, 75, 22, 0.48);
+
+      --break-color: #147A4E;
+      --break-color-hover: #0F643F;
+      --break-soft: rgba(20, 122, 78, 0.12);
+      --break-glow: rgba(20, 122, 78, 0.45);
+
+      --overtime-color: #C76806;
+      --overtime-color-hover: #A85503;
+      --overtime-soft: rgba(199, 104, 6, 0.14);
+      --overtime-glow: rgba(217, 119, 6, 0.55);
+
+      --danger-color: #C82828;
+      --danger-soft: rgba(200, 40, 40, 0.1);
+
+      /* Active dynamic accent (updated by data-scene / data-phase / data-status) */
+      --accent: var(--code-color);
+      --accent-hover: var(--code-color-hover);
+      --accent-soft: var(--code-soft);
+      --accent-glow: var(--code-glow);
+      --on-accent: #FFFFFF;
+
+      /* Aluminum Chassis Surfaces */
+      --desk-bg: #D5D2CA;
+      --desk-dot: rgba(24, 26, 30, 0.08);
+      --chassis-bg-top: #EFEDE8;
+      --chassis-bg-bot: #E4E1DA;
+      --chassis-border: #C1BDB4;
+      --chassis-highlight: rgba(255, 255, 255, 0.85);
+      --chassis-shadow: 0 24px 48px -18px rgba(24, 24, 22, 0.22), 0 6px 14px -4px rgba(24, 24, 22, 0.12);
+
+      /* Recessed Module Bays */
+      --bay-bg: #DFDDD6;
+      --bay-surface: #ECEAE4;
+      --bay-border: #C8C4BB;
+      --bay-inset: inset 0 1px 3px rgba(24, 24, 22, 0.07), 0 1px 0 rgba(255, 255, 255, 0.72);
+
+      /* Recessed LCD / Instrument Readout */
+      --lcd-bg: #D7D5CE;
+      --lcd-border: #BDB9AF;
+      --lcd-inset: inset 0 2px 6px rgba(20, 22, 26, 0.11), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+
+      /* Tactile Keycaps */
+      --key-bg: #F5F3EE;
+      --key-bg-hover: #FAF9F6;
+      --key-border: #C5C1B8;
+      --key-edge: #AFA99E;
+      --key-highlight: rgba(255, 255, 255, 0.9);
+      --key-shadow: 0 2px 0 var(--key-edge), inset 0 1px 0 var(--key-highlight);
+      --key-shadow-pressed: 0 0.5px 0 var(--key-edge), inset 0 1px 2px rgba(0, 0, 0, 0.08);
+
+      /* Input & List Item */
+      --input-bg: #F7F6F2;
+      --item-bg: #F1EFEA;
+      --item-bg-hover: #F7F5F1;
+      --item-border: #CFCBC2;
+
+      /* Text Hierarchy (Contrast verified >= 4.5:1 on both bay & item bg) */
+      --text-primary: #17191D;
+      --text-secondary: #4C515B;
+      --text-muted: #5C626E;
+      --tick-minor: #ACA89E;
+      --tick-major: #555A64;
+      --dial-track: #CECBC3;
+
+      /* Screw / Detail */
+      --screw-bg: #D3D0C8;
+      --screw-line: #ACA89E;
+
+      /* Focus Ring */
+      --focus-ring: var(--accent);
+      --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-med: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Matte Charcoal Studio Theme (Dark Mode) */
+    [data-theme="charcoal"] {
+      color-scheme: dark;
+      --code-color: #38BDF8;
+      --code-color-hover: #56CAF9;
+      --code-soft: rgba(56, 189, 248, 0.14);
+      --code-glow: rgba(56, 189, 248, 0.55);
+
+      --video-color: #FF6B2B;
+      --video-color-hover: #FF824C;
+      --video-soft: rgba(255, 107, 43, 0.15);
+      --video-glow: rgba(255, 107, 43, 0.58);
+
+      --break-color: #34D399;
+      --break-color-hover: #4FDEA9;
+      --break-soft: rgba(52, 211, 153, 0.14);
+      --break-glow: rgba(52, 211, 153, 0.5);
+
+      --overtime-color: #FBBF24;
+      --overtime-color-hover: #FCD34D;
+      --overtime-soft: rgba(251, 191, 36, 0.16);
+      --overtime-glow: rgba(251, 191, 36, 0.6);
+
+      --danger-color: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+
+      --on-accent: #0E1013;
+
+      --desk-bg: #0D0F12;
+      --desk-dot: rgba(255, 255, 255, 0.045);
+      --chassis-bg-top: #1E2127;
+      --chassis-bg-bot: #171A1F;
+      --chassis-border: #313640;
+      --chassis-highlight: rgba(255, 255, 255, 0.08);
+      --chassis-shadow: 0 28px 60px -16px rgba(0, 0, 0, 0.72), 0 8px 20px -6px rgba(0, 0, 0, 0.5);
+
+      --bay-bg: #13161B;
+      --bay-surface: #1A1E24;
+      --bay-border: #2B303A;
+      --bay-inset: inset 0 1px 4px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.04);
+
+      --lcd-bg: #0F1216;
+      --lcd-border: #272C36;
+      --lcd-inset: inset 0 2px 10px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+
+      --key-bg: #262A32;
+      --key-bg-hover: #2E333D;
+      --key-border: #3B414E;
+      --key-edge: #0E1014;
+      --key-highlight: rgba(255, 255, 255, 0.08);
+      --key-shadow: 0 2px 0 var(--key-edge), inset 0 1px 0 var(--key-highlight);
+      --key-shadow-pressed: 0 0.5px 0 var(--key-edge), inset 0 1px 2px rgba(0, 0, 0, 0.35);
+
+      --input-bg: #12151A;
+      --item-bg: #1F232B;
+      --item-bg-hover: #252A33;
+      --item-border: #313743;
+
+      --text-primary: #F1F4F8;
+      --text-secondary: #B4BCC9;
+      --text-muted: #8E97A8;
+      --tick-minor: #39404D;
+      --tick-major: #8C95A6;
+      --dial-track: #252A33;
+
+      --screw-bg: #22262E;
+      --screw-line: #3C424F;
+      --focus-ring: var(--accent);
+    }
+
+    /* Dynamic Accent Routing by Scene, Phase & Overtime Status */
+    html[data-scene="video"] {
+      --accent: var(--video-color);
+      --accent-hover: var(--video-color-hover);
+      --accent-soft: var(--video-soft);
+      --accent-glow: var(--video-glow);
+    }
+    html[data-phase="shortBreak"],
+    html[data-phase="longBreak"] {
+      --accent: var(--break-color);
+      --accent-hover: var(--break-color-hover);
+      --accent-soft: var(--break-soft);
+      --accent-glow: var(--break-glow);
+    }
+    html[data-status="overtime"] {
+      --accent: var(--overtime-color);
+      --accent-hover: var(--overtime-color-hover);
+      --accent-soft: var(--overtime-soft);
+      --accent-glow: var(--overtime-glow);
+    }
+
+    /* Reset & Base */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      background-color: var(--desk-bg);
+      background-image: radial-gradient(var(--desk-dot) 1px, transparent 1px);
+      background-size: 18px 18px;
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      transition: background-color var(--transition-med), color var(--transition-med);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Subtle hardware scrollbars */
+    .task-list,
+    .scratch-list,
+    .log-list,
+    .modal-panel {
+      scrollbar-width: thin;
+      scrollbar-color: var(--bay-border) transparent;
+    }
+    .task-list::-webkit-scrollbar,
+    .scratch-list::-webkit-scrollbar,
+    .log-list::-webkit-scrollbar,
+    .modal-panel::-webkit-scrollbar {
+      width: 6px;
+    }
+    .task-list::-webkit-scrollbar-thumb,
+    .scratch-list::-webkit-scrollbar-thumb,
+    .log-list::-webkit-scrollbar-thumb,
+    .modal-panel::-webkit-scrollbar-thumb {
+      background: var(--bay-border);
+      border-radius: 999px;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ==========================================================================
+       MAIN HARDWARE CHASSIS
+       ========================================================================== */
+    .chassis {
+      position: relative;
+      width: 100%;
+      max-width: 1220px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        linear-gradient(180deg, var(--chassis-bg-top) 0%, var(--chassis-bg-bot) 100%);
+      border: 1px solid var(--chassis-border);
+      border-radius: var(--r-chassis);
+      box-shadow: var(--chassis-shadow), inset 0 1px 0 var(--chassis-highlight);
+      padding: 18px 20px 20px;
+      transition: background var(--transition-med), border-color var(--transition-med), box-shadow var(--transition-med);
+    }
+
+    /* Overtime / Alert visual edge pulse on chassis */
+    .chassis.alert-flash {
+      box-shadow:
+        0 0 0 2px var(--accent),
+        0 0 28px var(--accent-glow),
+        var(--chassis-shadow);
+    }
+
+    /* Subtle Machined Corner Fasteners */
+    .fastener {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--screw-bg);
+      border: 1px solid var(--chassis-border);
+      box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.16);
+      pointer-events: none;
+    }
+    .fastener::after {
+      content: "";
+      position: absolute;
+      inset: 3.5px 1.5px;
+      background: var(--screw-line);
+      transform: rotate(-35deg);
+    }
+    .fastener.tl { top: 8px; left: 8px; }
+    .fastener.tr { top: 8px; right: 8px; }
+    .fastener.bl { bottom: 8px; left: 8px; }
+    .fastener.br { bottom: 8px; right: 8px; }
+
+    /* ==========================================================================
+       TOP CONTROL RAIL (HEADER)
+       ========================================================================== */
+    .top-rail {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--bay-border);
+      flex-wrap: wrap;
+    }
+
+    .brand-plate {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      background: var(--bay-bg);
+      border: 1px solid var(--bay-border);
+      border-radius: var(--r-key);
+      box-shadow: var(--bay-inset);
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+    }
+
+    .brand-model {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Hardware LED */
+    .led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--tick-minor);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+      transition: background var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .led.on {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+    }
+    .led.code {
+      background: var(--code-color);
+      box-shadow: 0 0 6px var(--code-glow), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+    }
+    .led.video {
+      background: var(--video-color);
+      box-shadow: 0 0 6px var(--video-glow), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+    }
+    .led.pulse {
+      animation: ledPulse 1.3s ease-in-out infinite;
+    }
+    @keyframes ledPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.42; transform: scale(0.92); }
+    }
+
+    /* 3-Position Physical Scene Rocker */
+    .scene-rocker {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bay-bg);
+      border: 1px solid var(--bay-border);
+      border-radius: 10px;
+      padding: 3px;
+      box-shadow: var(--bay-inset);
+      gap: 3px;
+    }
+
+    .scene-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+    .scene-btn:hover {
+      color: var(--text-primary);
+      background: rgba(128, 128, 128, 0.08);
+    }
+    .scene-btn[aria-pressed="true"] {
+      background: var(--key-bg);
+      color: var(--text-primary);
+      border-color: var(--key-border);
+      box-shadow: var(--key-shadow);
+    }
+    .scene-btn .kbd-hint {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 0 4px;
+      border-radius: 3px;
+      color: var(--text-muted);
+      background: var(--bay-bg);
+      border: 1px solid var(--bay-border);
+      line-height: 1.45;
+    }
+
+    /* Utility Hardware Buttons */
+    .util-rail {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hw-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 0 11px;
+      background: var(--key-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--key-border);
+      border-radius: var(--r-key);
+      box-shadow: var(--key-shadow);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: transform 80ms ease, box-shadow 80ms ease, background var(--transition-fast), border-color var(--transition-fast);
+      white-space: nowrap;
+    }
+    .hw-btn:hover {
+      background: var(--key-bg-hover);
+    }
+    .hw-btn:active {
+      transform: translateY(1.5px);
+      box-shadow: var(--key-shadow-pressed);
+    }
+    .hw-btn.icon-only {
+      width: 34px;
+      padding: 0;
+    }
+    .hw-btn.active-toggle {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .hw-btn.primary-key {
+      background: var(--accent);
+      border-color: rgba(0, 0, 0, 0.22);
+      color: var(--on-accent);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+    .hw-btn.primary-key:hover {
+      background: var(--accent-hover);
+    }
+    .hw-btn.primary-key:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28), inset 0 1px 2px rgba(0, 0, 0, 0.16);
+    }
+    .hw-btn.danger-key {
+      color: var(--danger-color);
+    }
+    .hw-btn.danger-key:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger-color);
+    }
+    .hw-btn svg, .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE DUAL-DECK WORKSPACE GRID
+       ========================================================================== */
+    .deck-grid {
+      display: grid;
+      grid-template-columns: 420px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .deck-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Hardware Module Bay */
+    .module-bay {
+      background: var(--bay-surface);
+      border: 1px solid var(--bay-border);
+      border-radius: var(--r-bay);
+      box-shadow: var(--bay-inset);
+      padding: 14px 16px;
+      min-width: 0;
+    }
+
+    .bay-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .bay-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .bay-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bay-bg);
+      border: 1px solid var(--bay-border);
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       LEFT DECK — 01 CHRONOGRAPH DIAL MODULE
+       ========================================================================== */
+    .phase-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--bay-bg);
+      border: 1px solid var(--bay-border);
+      border-radius: 9px;
+      padding: 3px;
+      box-shadow: var(--bay-inset);
+      margin-bottom: 14px;
+    }
+
+    .phase-tab {
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+    }
+    .phase-tab:hover {
+      color: var(--text-primary);
+    }
+    .phase-tab[aria-selected="true"] {
+      background: var(--key-bg);
+      color: var(--text-primary);
+      border-color: var(--key-border);
+      box-shadow: var(--key-shadow);
+    }
+
+    /* Precision SVG Dial Container */
+    .dial-stage {
+      position: relative;
+      width: 268px;
+      height: 268px;
+      margin: 4px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dial-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .dial-bezel {
+      fill: var(--bay-bg);
+      stroke: var(--bay-border);
+      stroke-width: 1.5;
+    }
+
+    .dial-track {
+      fill: none;
+      stroke: var(--dial-track);
+      stroke-width: 6;
+    }
+
+    .dial-progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 6;
+      stroke-linecap: butt;
+      transition: stroke var(--transition-med), stroke-dashoffset 220ms linear;
+    }
+
+    .dial-pointer-group {
+      transform-origin: 140px 140px;
+      transition: transform 220ms linear;
+    }
+
+    /* Center Recessed LCD Instrument Window */
+    .dial-lcd {
+      position: relative;
+      z-index: 2;
+      width: 174px;
+      height: 174px;
+      border-radius: 50%;
+      background: var(--lcd-bg);
+      border: 1px solid var(--lcd-border);
+      box-shadow: var(--lcd-inset);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+    }
+
+    .lcd-status-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .lcd-time {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      transition: color var(--transition-fast);
+    }
+
+    html[data-status="overtime"] .lcd-time {
+      color: var(--overtime-color);
+      font-size: 36px;
+    }
+
+    .lcd-sub {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      max-width: 142px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cycle-pips {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .cycle-pip {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      background: var(--dial-track);
+      border: 1px solid var(--bay-border);
+      transition: all var(--transition-fast);
+    }
+    .cycle-pip.filled {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 5px var(--accent-glow);
+    }
+
+    /* Quick Preset Strip */
+    .preset-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .preset-chip {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bay-bg);
+      border: 1px solid var(--bay-border);
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+    .preset-chip:hover {
+      color: var(--text-primary);
+      border-color: var(--key-border);
+    }
+    .preset-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Transport Actuator Bar */
+    .transport-bar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+    }
+
+    .transport-main {
+      min-height: 44px;
+      font-size: 14px;
+      letter-spacing: 0.03em;
+    }
+
+    .transport-sec {
+      min-height: 44px;
+      padding: 0 13px;
+    }
+
+    /* Overtime Secondary Strip */
+    .overtime-banner {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--overtime-soft);
+      border: 1px solid var(--overtime-color);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .overtime-banner.visible {
+      display: flex;
+    }
+    .overtime-banner-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+    .overtime-banner-text strong {
+      color: var(--overtime-color);
+      font-size: 12.5px;
+    }
+    .overtime-banner-text span {
+      color: var(--text-secondary);
+      font-size: 11.5px;
+    }
+
+    /* ==========================================================================
+       LEFT DECK — 02 ACTIVE FOCUS TARGET SLOT
+       ========================================================================== */
+    .focus-slot-card {
+      background: var(--bay-bg);
+      border: 1px solid var(--bay-border);
+      border-radius: 9px;
+      padding: 11px 12px;
+      box-shadow: var(--bay-inset);
+    }
+
+    .focus-slot-empty {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .focus-slot-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .focus-slot-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .focus-slot-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tomato-pips {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .tomato-pip {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid var(--tick-major);
+      background: transparent;
+    }
+    .tomato-pip.done {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+    .tomato-pip.extra {
+      border-color: var(--overtime-color);
+      background: var(--overtime-color);
+    }
+
+    .next-subtask-bar {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--bay-border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .next-subtask-bar label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      min-width: 0;
+      flex: 1;
+    }
+    .next-subtask-bar span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       LEFT DECK — 03 AUDIO & SIGNAL RACK
+       ========================================================================== */
+    .audio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .audio-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .audio-row-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      min-width: 58px;
+    }
+
+    .seg-pills {
+      display: inline-flex;
+      background: var(--bay-bg);
+      border: 1px solid var(--bay-border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+      flex: 1;
+    }
+
+    .seg-pill {
+      flex: 1;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 4px 7px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+    .seg-pill:hover {
+      color: var(--text-primary);
+    }
+    .seg-pill[aria-pressed="true"] {
+      background: var(--key-bg);
+      color: var(--text-primary);
+      border-color: var(--key-border);
+      box-shadow: 0 1px 0 var(--key-edge);
+    }
+
+    /* Tactile Fader Slider */
+    .fader-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .fader-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--bay-bg);
+      border: 1px solid var(--bay-border);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+    }
+    .fader-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 20px;
+      border-radius: 4px;
+      background: var(--key-bg);
+      border: 1px solid var(--key-border);
+      box-shadow: var(--key-shadow);
+      cursor: pointer;
+    }
+    .fader-slider::-moz-range-thumb {
+      width: 16px;
+      height: 20px;
+      border-radius: 4px;
+      background: var(--key-bg);
+      border: 1px solid var(--key-border);
+      box-shadow: var(--key-shadow);
+      cursor: pointer;
+    }
+
+    .video-audio-notice {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: var(--video-soft);
+      border: 1px solid rgba(224, 75, 22, 0.35);
+      font-size: 12px;
+      color: var(--text-primary);
+    }
+    .video-audio-notice.visible {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       RIGHT DECK — 04 TASK QUEUE & TEMPLATES
+       ========================================================================== */
+    .task-add-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .hw-input, .hw-select {
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: var(--r-key);
+      border: 1px solid var(--bay-border);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+      font-size: 13.5px;
+      min-width: 0;
+    }
+    .hw-select {
+      padding-right: 26px;
+      cursor: pointer;
+    }
+    .hw-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .est-stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--input-bg);
+      border: 1px solid var(--bay-border);
+      border-radius: var(--r-key);
+      min-height: 36px;
+      padding: 0 4px;
+      gap: 3px;
+    }
+    .est-stepper button {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .est-stepper button:hover {
+      background: var(--bay-bg);
+      color: var(--text-primary);
+    }
+    .est-stepper span {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 34px;
+      text-align: center;
+      color: var(--text-primary);
+    }
+
+    .template-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .template-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tpl-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      background: var(--bay-bg);
+      border: 1px solid var(--bay-border);
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tpl-chip:hover {
+      background: var(--key-bg);
+      color: var(--text-primary);
+      border-color: var(--key-border);
+    }
+
+    .status-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .filter-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+    .filter-tab:hover {
+      color: var(--text-primary);
+    }
+    .filter-tab[aria-pressed="true"] {
+      background: var(--bay-bg);
+      border-color: var(--bay-border);
+      color: var(--text-primary);
+    }
+
+    /* Sample Seed Banner */
+    .seed-notice {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: var(--bay-bg);
+      border: 1px dashed var(--bay-border);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .seed-notice.visible {
+      display: flex;
+    }
+
+    /* Task List */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .task-card {
+      background: var(--item-bg);
+      border: 1px solid var(--item-border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .task-card:hover {
+      background: var(--item-bg-hover);
+    }
+    .task-card.is-active {
+      border-color: var(--accent);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .task-card.is-done {
+      opacity: 0.72;
+    }
+
+    .task-main-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .hw-check {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      border-radius: 5px;
+      border: 1.5px solid var(--tick-major);
+      background: var(--input-bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+      transition: all var(--transition-fast);
+    }
+    .hw-check.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .task-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .task-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+    .task-card.is-done .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .scene-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+    .scene-tag.code {
+      background: var(--code-soft);
+      color: var(--code-color);
+    }
+    .scene-tag.video {
+      background: var(--video-soft);
+      color: var(--video-color);
+    }
+
+    .task-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 5px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .subtask-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: none;
+      background: transparent;
+      padding: 1px 4px;
+      margin-left: -4px;
+      border-radius: 4px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .subtask-toggle-btn:hover {
+      background: var(--bay-bg);
+      color: var(--text-primary);
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: all var(--transition-fast);
+    }
+    .icon-btn:hover {
+      background: var(--bay-bg);
+      border-color: var(--bay-border);
+      color: var(--text-primary);
+    }
+    .icon-btn.danger:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger-color);
+      color: var(--danger-color);
+    }
+
+    .focus-bind-btn {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--bay-border);
+      background: var(--key-bg);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 1px 0 var(--key-edge);
+    }
+    .focus-bind-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--key-border);
+    }
+    .focus-bind-btn.bound {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+      box-shadow: none;
+    }
+
+    /* Inline Subtask Drawer */
+    .subtask-drawer {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--bay-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .subtask-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: var(--bay-bg);
+      font-size: 12.5px;
+    }
+    .subtask-item label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+    }
+    .subtask-item.done span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .subtask-add-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .subtask-add-row input {
+      flex: 1;
+      min-height: 30px;
+      font-size: 12.5px;
+      padding: 0 9px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--text-muted);
+      background: var(--bay-bg);
+      border: 1px dashed var(--bay-border);
+      border-radius: 9px;
+      font-size: 13px;
+    }
+
+    /* ==========================================================================
+       RIGHT DECK — 05 COLLAPSIBLE SCRATCHPAD (IDEAS & TIMECODES)
+       ========================================================================== */
+    .scratch-bay {
+      padding: 10px 14px;
+    }
+
+    .scratch-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .scratch-body {
+      display: none;
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px solid var(--bay-border);
+    }
+    .scratch-bay.expanded .scratch-body {
+      display: block;
+    }
+
+    .scratch-form {
+      display: grid;
+      grid-template-columns: 108px minmax(0, 1fr) auto;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .scratch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .scratch-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--item-bg);
+      border: 1px solid var(--item-border);
+      border-radius: 7px;
+      font-size: 12.5px;
+    }
+
+    .scratch-item-main {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .timecode-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bay-bg);
+      border: 1px solid var(--bay-border);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .scratch-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       RIGHT DECK — 06 TELEMETRY, 7-DAY DOT MATRIX & TODAY LOG
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-box {
+      background: var(--bay-bg);
+      border: 1px solid var(--bay-border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      box-shadow: var(--bay-inset);
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+    .kpi-unit {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 3px;
+    }
+
+    /* Split Ratio Meter */
+    .split-meter {
+      margin-bottom: 13px;
+    }
+    .split-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+    .split-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .split-bar-track {
+      height: 8px;
+      border-radius: 4px;
+      background: var(--bay-bg);
+      border: 1px solid var(--bay-border);
+      overflow: hidden;
+      display: flex;
+    }
+    .split-seg-code {
+      background: var(--code-color);
+      height: 100%;
+      transition: width var(--transition-med);
+    }
+    .split-seg-video {
+      background: var(--video-color);
+      height: 100%;
+      transition: width var(--transition-med);
+    }
+
+    /* 7-Day Hardware Matrix Chart */
+    .matrix-chart {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      padding: 12px 10px 8px;
+      background: var(--bay-bg);
+      border: 1px solid var(--bay-border);
+      border-radius: 9px;
+      box-shadow: var(--bay-inset);
+    }
+
+    .matrix-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+    }
+
+    .matrix-stack {
+      width: 100%;
+      max-width: 30px;
+      height: 84px;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 3px;
+      justify-content: flex-start;
+    }
+
+    .matrix-cell {
+      width: 100%;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--dial-track);
+      opacity: 0.55;
+      transition: all var(--transition-fast);
+    }
+    .matrix-cell.code {
+      background: var(--code-color);
+      opacity: 1;
+    }
+    .matrix-cell.video {
+      background: var(--video-color);
+      opacity: 1;
+    }
+
+    .matrix-day {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .matrix-col.today .matrix-day {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .matrix-mins {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    /* Session Log List */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 156px;
+      overflow-y: auto;
+    }
+    .log-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--item-bg);
+      border: 1px solid var(--item-border);
+      border-radius: 7px;
+      font-size: 12px;
+    }
+    .log-row-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+    .log-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       ZEN PURE FOCUS MODE
+       ========================================================================== */
+    body.zen-mode {
+      align-items: center;
+      min-height: 100vh;
+    }
+    body.zen-mode .chassis {
+      max-width: 560px;
+      padding: 22px 24px;
+    }
+    body.zen-mode .deck-grid {
+      grid-template-columns: 1fr;
+    }
+    body.zen-mode .right-deck,
+    body.zen-mode #audio-bay {
+      display: none;
+    }
+    body.zen-mode .dial-stage {
+      width: 300px;
+      height: 300px;
+      margin: 12px auto 18px;
+    }
+    body.zen-mode .dial-lcd {
+      width: 196px;
+      height: 196px;
+    }
+    body.zen-mode .lcd-time {
+      font-size: 46px;
+    }
+    body.zen-mode html[data-status="overtime"] .lcd-time,
+    html[data-status="overtime"] body.zen-mode .lcd-time {
+      font-size: 40px;
+    }
+    body.zen-mode .brand-model,
+    body.zen-mode .scene-btn .kbd-hint {
+      display: none;
+    }
+    body.zen-mode .top-rail {
+      row-gap: 10px;
+    }
+    body.zen-mode .util-rail {
+      margin-left: auto;
+    }
+
+    /* ==========================================================================
+       MODALS (SETTINGS / BACKUP / SHORTCUTS)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 14, 18, 0.56);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--chassis-bg-top);
+      border: 1px solid var(--chassis-border);
+      border-radius: 16px;
+      box-shadow: var(--chassis-shadow);
+      padding: 18px 20px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--bay-border);
+    }
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .settings-section {
+      background: var(--bay-surface);
+      border: 1px solid var(--bay-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .settings-section h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .field-group input[type="number"],
+    .field-group select {
+      min-height: 34px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--bay-border);
+      background: var(--input-bg);
+      color: var(--text-primary);
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--bay-border);
+      font-size: 12.5px;
+    }
+
+    .backup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .import-preview {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bay-bg);
+      border: 1px solid var(--bay-border);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .import-preview.visible {
+      display: flex;
+    }
+
+    .kbd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .kbd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bay-surface);
+      border: 1px solid var(--bay-border);
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+    .kbd-cap {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--key-bg);
+      border: 1px solid var(--key-border);
+      box-shadow: 0 2px 0 var(--key-edge);
+      color: var(--text-primary);
+    }
+
+    /* Toast Feedback Rail */
+    .toast-rail {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+    }
+    .toast-pill {
+      pointer-events: auto;
+      background: var(--text-primary);
+      color: var(--chassis-bg-top);
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 180ms ease-out;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       RESPONSIVE SIDE-PANEL & COMPACT VIEWPORT (< 960px & < 520px)
+       ========================================================================== */
+    @media (max-width: 960px) {
+      body {
+        padding: 10px;
+      }
+      .chassis {
+        padding: 14px;
+        border-radius: 16px;
+      }
+      .deck-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .top-rail {
+        gap: 10px;
+      }
+      .scene-rocker {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+      }
+      .scene-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 7px 8px;
+      }
+      .scene-btn .kbd-hint {
+        display: none;
+      }
+      .dial-stage {
+        width: 232px;
+        height: 232px;
+      }
+      .dial-lcd {
+        width: 152px;
+        height: 152px;
+      }
+      .lcd-time {
+        font-size: 34px;
+      }
+      html[data-status="overtime"] .lcd-time {
+        font-size: 30px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      body {
+        padding: 6px;
+      }
+      .chassis {
+        padding: 12px 10px;
+      }
+      .fastener {
+        display: none;
+      }
+      .brand-model {
+        display: none;
+      }
+      .util-rail .btn-label {
+        display: none;
+      }
+      .util-rail .hw-btn {
+        width: 34px;
+        padding: 0;
+      }
+      .task-add-form {
+        grid-template-columns: auto auto 1fr;
+      }
+      .task-add-form .hw-input {
+        grid-column: 1 / -1;
+      }
+      .scratch-form {
+        grid-template-columns: 1fr auto;
+      }
+      .scratch-form .timecode-input {
+        grid-column: 1 / -1;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .kpi-val {
+        font-size: 16px;
+      }
+      .settings-grid,
+      .kbd-grid {
+        grid-template-columns: 1fr;
+      }
+      .transport-bar {
+        grid-template-columns: 1fr auto;
+      }
+      .transport-bar #btn-skip {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="chassis" id="chassis">
+    <!-- Subtle Industrial Corner Fasteners -->
+    <span class="fastener tl" aria-hidden="true"></span>
+    <span class="fastener tr" aria-hidden="true"></span>
+    <span class="fastener bl" aria-hidden="true"></span>
+    <span class="fastener br" aria-hidden="true"></span>
+
+    <!-- ======================================================================
+         TOP HARDWARE CONTROL RAIL
+         ====================================================================== -->
+    <header class="top-rail">
+      <div class="brand-plate">
+        <div class="brand-mark">
+          <span class="led on" id="master-led" aria-hidden="true"></span>
+          <span class="brand-title">CHRONODECK</span>
+        </div>
+        <span class="brand-model">CW-01 · LOCAL FOCUS UNIT</span>
+      </div>
+
+      <!-- 3-Way Physical Scene Selector -->
+      <nav class="scene-rocker" aria-label="工作场景切换">
+        <button type="button" class="scene-btn" data-scene-select="code" aria-pressed="true">
+          <span class="led code" aria-hidden="true"></span>
+          <span>写代码</span>
+          <span class="kbd-hint">1</span>
+        </button>
+        <button type="button" class="scene-btn" data-scene-select="video" aria-pressed="false">
+          <span class="led video" aria-hidden="true"></span>
+          <span>剪视频</span>
+          <span class="kbd-hint">2</span>
+        </button>
+        <button type="button" class="scene-btn" data-scene-select="all" aria-pressed="false">
+          <span class="led" aria-hidden="true"></span>
+          <span>全部</span>
+          <span class="kbd-hint">3</span>
+        </button>
+      </nav>
+
+      <!-- Utility Hardware Controls -->
+      <div class="util-rail">
+        <button type="button" class="hw-btn" id="btn-quick-scratch" title="展开灵感/时间码速记条 (Q)" aria-label="展开速记条">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span class="btn-label">速记</span>
+        </button>
+        <button type="button" class="hw-btn" id="btn-zen" title="纯净专注视图 (Z)" aria-label="切换纯净专注视图" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+          <span class="btn-label">专注视图</span>
+        </button>
+        <button type="button" class="hw-btn" id="btn-theme" title="切换阳极铝/深炭黑外观 (T)" aria-label="切换主题">
+          <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <span class="btn-label" id="theme-label">炭黑</span>
+        </button>
+        <button type="button" class="hw-btn icon-only" id="btn-settings" title="参数设置与 JSON 备份 (S)" aria-label="设置与备份">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+        <button type="button" class="hw-btn icon-only" id="btn-help" title="键盘快捷键速查 (?)" aria-label="快捷键速查">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         DUAL-COLUMN INSTRUMENT DECK
+         ====================================================================== -->
+    <div class="deck-grid">
+      <!-- ==================== LEFT DECK: TIMER, TARGET & AUDIO ==================== -->
+      <div class="deck-col left-deck">
+        <!-- 01 // CHRONOGRAPH DIAL -->
+        <section class="module-bay" aria-label="番茄计时表盘">
+          <div class="bay-head">
+            <span class="bay-label">
+              <span class="led on" id="timer-led" aria-hidden="true"></span>
+              CHRONOGRAPH · 计时表盘
+            </span>
+            <span class="bay-badge" id="timer-scene-badge">写代码 50/10</span>
+          </div>
+
+          <div class="phase-strip" role="tablist" aria-label="计时阶段">
+            <button type="button" class="phase-tab" role="tab" data-phase-select="focus" aria-selected="true">专注</button>
+            <button type="button" class="phase-tab" role="tab" data-phase-select="shortBreak" aria-selected="false">短休</button>
+            <button type="button" class="phase-tab" role="tab" data-phase-select="longBreak" aria-selected="false">长休</button>
+          </div>
+
+          <!-- 60-Tick Precision SVG Dial -->
+          <div class="dial-stage">
+            <svg class="dial-svg" viewBox="0 0 280 280" aria-hidden="true">
+              <circle class="dial-bezel" cx="140" cy="140" r="134" />
+              <g id="dial-ticks"></g>
+              <!-- Progress Track & Arc (Radius 104, Circumference = 653.451) -->
+              <circle class="dial-track" cx="140" cy="140" r="104" />
+              <circle
+                class="dial-progress"
+                id="dial-progress-arc"
+                cx="140"
+                cy="140"
+                r="104"
+                transform="rotate(-90 140 140)"
+                stroke-dasharray="653.451"
+                stroke-dashoffset="0"
+              />
+              <g class="dial-pointer-group" id="dial-pointer">
+                <polygon points="140,28 136.5,35.5 143.5,35.5" fill="var(--accent)" />
+              </g>
+            </svg>
+
+            <!-- Recessed Circular LCD Window -->
+            <div class="dial-lcd">
+              <div class="lcd-status-row">
+                <span class="led" id="lcd-led" aria-hidden="true"></span>
+                <span id="lcd-phase-label">FOCUS · CODE</span>
+              </div>
+              <div class="lcd-time" id="lcd-time" role="timer" aria-live="off">50:00</div>
+              <div class="lcd-sub" id="lcd-sub">按 Space 开始专注</div>
+              <div class="cycle-pips" id="cycle-pips" title="距离长休进度"></div>
+            </div>
+          </div>
+
+          <!-- Quick Duration Presets -->
+          <div class="preset-strip" aria-label="快捷时长预设">
+            <button type="button" class="preset-chip" data-preset="25,5,15">25 / 5</button>
+            <button type="button" class="preset-chip" data-preset="45,10,20">45 / 10</button>
+            <button type="button" class="preset-chip" data-preset="50,10,20">50 / 10</button>
+            <button type="button" class="preset-chip" id="btn-custom-preset">自定义…</button>
+          </div>
+
+          <!-- Tactile Transport Controls -->
+          <div class="transport-bar">
+            <button type="button" class="hw-btn primary-key transport-main" id="btn-start-pause">
+              <svg id="start-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+              <span id="start-label">开始专注</span>
+            </button>
+            <button type="button" class="hw-btn transport-sec" id="btn-reset" title="重置当前计时 (R)" aria-label="重置计时">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
+            <button type="button" class="hw-btn transport-sec" id="btn-skip" title="完成本轮 / 跳过当前阶段" aria-label="完成或跳过当前阶段">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5,4 15,12 5,20"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+              <span id="skip-label">跳过</span>
+            </button>
+          </div>
+
+          <!-- Overtime Action Strip (Visible only when in Flow Overtime) -->
+          <div class="overtime-banner" id="overtime-banner" role="status" aria-live="polite">
+            <div class="overtime-banner-text">
+              <strong>心流超额计时中</strong>
+              <span>不打断当前思路，按 Enter 可结算并休息</span>
+            </div>
+            <button type="button" class="hw-btn primary-key" id="btn-overtime-finish">结算休息</button>
+          </div>
+        </section>
+
+        <!-- 02 // ACTIVE FOCUS TARGET SLOT -->
+        <section class="module-bay" aria-label="当前焦点任务槽">
+          <div class="bay-head">
+            <span class="bay-label">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/></svg>
+              ACTIVE TARGET · 当前焦点任务
+            </span>
+            <span class="bay-badge" id="focus-slot-count">未绑定</span>
+          </div>
+          <div class="focus-slot-card" id="focus-slot-container"></div>
+        </section>
+
+        <!-- 03 // PURE OFFLINE WEB AUDIO RACK -->
+        <section class="module-bay" id="audio-bay" aria-label="本地音频与提醒机架">
+          <div class="bay-head">
+            <span class="bay-label">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              AUDIO RACK · 本地合成音频
+            </span>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <button type="button" class="tpl-chip" id="btn-test-alert" title="试听当前提醒音效">试听</button>
+              <button type="button" class="tpl-chip" id="btn-notify-perm" title="开启浏览器桌面通知">通知</button>
+            </div>
+          </div>
+
+          <div class="audio-group">
+            <div class="audio-row">
+              <span class="audio-row-label">结束提醒</span>
+              <div class="seg-pills" role="group" aria-label="结束提醒方式">
+                <button type="button" class="seg-pill" data-alert-mode="chime" aria-pressed="true">和弦钟声</button>
+                <button type="button" class="seg-pill" data-alert-mode="gentle" aria-pressed="false">轻叩单声</button>
+                <button type="button" class="seg-pill" data-alert-mode="visual" aria-pressed="false">仅视觉</button>
+              </div>
+            </div>
+
+            <div class="audio-row">
+              <span class="audio-row-label">环境白噪</span>
+              <div class="seg-pills" role="group" aria-label="环境白噪音合成">
+                <button type="button" class="seg-pill" data-ambient-type="off" aria-pressed="true">关闭</button>
+                <button type="button" class="seg-pill" data-ambient-type="brown" aria-pressed="false">棕噪音</button>
+                <button type="button" class="seg-pill" data-ambient-type="rain" aria-pressed="false">细雨声</button>
+                <button type="button" class="seg-pill" data-ambient-type="wind" aria-pressed="false">轻风</button>
+              </div>
+            </div>
+
+            <div class="fader-row">
+              <button type="button" class="icon-btn" id="btn-ambient-mute" title="静音 / 恢复环境音 (M)" aria-label="静音或恢复环境音">
+                <svg id="mute-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              </button>
+              <input type="range" class="fader-slider" id="ambient-volume" min="0" max="100" value="35" aria-label="环境音音量" />
+              <span class="mono" id="ambient-vol-label" style="font-size:11.5px;min-width:34px;text-align:right;color:var(--text-secondary);">35%</span>
+            </div>
+
+            <div class="video-audio-notice" id="video-audio-notice">
+              <span>剪辑模式已自动静音环境音，防止干扰监听</span>
+              <button type="button" class="tpl-chip" id="btn-force-ambient">仍要开启</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== RIGHT DECK: TASKS, SCRATCHPAD & TELEMETRY ==================== -->
+      <div class="deck-col right-deck">
+        <!-- 04 // TASK QUEUE & SUBTASK INSPECTOR -->
+        <section class="module-bay" aria-label="任务清单与流程模板">
+          <div class="bay-head">
+            <span class="bay-label">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>
+              TASK QUEUE · 任务队列
+            </span>
+            <div class="status-filter-bar" role="group" aria-label="任务完成态筛选">
+              <button type="button" class="filter-tab" data-task-filter="active" aria-pressed="true">进行中 (<span id="count-active">0</span>)</button>
+              <button type="button" class="filter-tab" data-task-filter="done" aria-pressed="false">已完成 (<span id="count-done">0</span>)</button>
+            </div>
+          </div>
+
+          <!-- Inline Add Form -->
+          <form class="task-add-form" id="task-add-form">
+            <input type="text" class="hw-input" id="new-task-title" placeholder="输入任务标题（按 N 聚焦，回车添加）…" autocomplete="off" />
+            <select class="hw-select" id="new-task-scene" aria-label="任务所属场景">
+              <option value="code">写代码</option>
+              <option value="video">剪视频</option>
+            </select>
+            <div class="est-stepper" title="预估番茄数">
+              <button type="button" id="est-minus" aria-label="减少预估番茄数">−</button>
+              <span id="est-value">2 番</span>
+              <button type="button" id="est-plus" aria-label="增加预估番茄数">+</button>
+            </div>
+            <button type="submit" class="hw-btn primary-key">添加</button>
+          </form>
+
+          <!-- One-Click Workflow Templates -->
+          <div class="template-bar">
+            <div class="template-chips">
+              <span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">快捷流程：</span>
+              <button type="button" class="tpl-chip" data-template="video_full">+ 剪辑全流程</button>
+              <button type="button" class="tpl-chip" data-template="code_feat">+ 功能开发</button>
+              <button type="button" class="tpl-chip" data-template="code_bug">+ Bug 排查</button>
+            </div>
+          </div>
+
+          <!-- Starter Seed Helper -->
+          <div class="seed-notice" id="seed-notice">
+            <span>已载入 2 条示例任务供上手体验（支持子步骤拆解与聚焦绑定）</span>
+            <button type="button" class="tpl-chip" id="btn-clear-seed">一键清空示例</button>
+          </div>
+
+          <!-- Task Cards Container -->
+          <div class="task-list" id="task-list"></div>
+        </section>
+
+        <!-- 05 // COLLAPSIBLE QUICK CAPTURE / TIMECODE SCRATCHPAD -->
+        <section class="module-bay scratch-bay" id="scratch-bay" aria-label="灵感与剪辑时间码速记条">
+          <div class="scratch-header" id="scratch-header" role="button" tabindex="0" aria-expanded="false" aria-controls="scratch-body">
+            <span class="bay-label">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              SCRATCHPAD · 灵感 / 时间码速记
+            </span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="bay-badge" id="scratch-count-badge">0 条 · 按 Q</span>
+              <svg id="scratch-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+
+          <div class="scratch-body" id="scratch-body">
+            <form class="scratch-form" id="scratch-form">
+              <input type="text" class="hw-input mono timecode-input" id="scratch-tc" name="scratch-tc" placeholder="04:12" title="可选剪辑时间码，如 04:12" aria-label="剪辑时间码（可选）" maxlength="12" />
+              <input type="text" class="hw-input" id="scratch-text" name="scratch-text" placeholder="速记一个灵感、Bug 思路或剪辑修改点…" aria-label="速记内容" autocomplete="off" />
+              <button type="submit" class="hw-btn">记入</button>
+            </form>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <button type="button" class="tpl-chip" id="btn-insert-elapsed">填入当前已计时</button>
+              <span style="font-size:11px;color:var(--text-muted);">任意速记可一键转为正式任务</span>
+            </div>
+            <div class="scratch-list" id="scratch-list"></div>
+          </div>
+        </section>
+
+        <!-- 06 // TELEMETRY, 7-DAY MATRIX & SESSION LOG -->
+        <section class="module-bay" aria-label="今日遥测与七日趋势">
+          <div class="bay-head">
+            <span class="bay-label">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7"/><rect x="12" y="6" width="3" height="11"/><rect x="17" y="13" width="3" height="4"/></svg>
+              TELEMETRY · 专注遥测
+            </span>
+            <div class="status-filter-bar" role="group" aria-label="遥测视图切换">
+              <button type="button" class="filter-tab" data-telemetry-tab="matrix" aria-pressed="true">近 7 天</button>
+              <button type="button" class="filter-tab" data-telemetry-tab="log" aria-pressed="false">今日流水 (<span id="today-log-count">0</span>)</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">今日番茄</div>
+              <div class="kpi-val"><span id="kpi-pomodoros">0</span><span class="kpi-unit">轮</span></div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">今日专注</div>
+              <div class="kpi-val"><span id="kpi-minutes">0</span><span class="kpi-unit">分钟</span></div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">含心流超额</div>
+              <div class="kpi-val"><span id="kpi-overtime">0</span><span class="kpi-unit">分钟</span></div>
+            </div>
+          </div>
+
+          <div class="split-meter">
+            <div class="split-legend">
+              <span class="split-legend-item">
+                <span class="led code" style="width:7px;height:7px;" aria-hidden="true"></span>
+                <span>写代码 <strong class="mono" id="split-code-label">0m</strong></span>
+              </span>
+              <span class="split-legend-item">
+                <span class="led video" style="width:7px;height:7px;" aria-hidden="true"></span>
+                <span>剪视频 <strong class="mono" id="split-video-label">0m</strong></span>
+              </span>
+            </div>
+            <div class="split-bar-track" role="img" aria-label="今日写代码与剪视频时长占比条">
+              <div class="split-seg-code" id="split-bar-code" style="width:0%"></div>
+              <div class="split-seg-video" id="split-bar-video" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div id="telemetry-matrix-view">
+            <div class="matrix-chart" id="matrix-chart"></div>
+          </div>
+
+          <div id="telemetry-log-view" style="display:none;">
+            <div class="log-list" id="today-log-list"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ======================================================================
+       SETTINGS & JSON BACKUP MODAL
+       ====================================================================== -->
+  <div class="modal-backdrop" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div class="modal-title" id="settings-modal-title">
+          <span class="led on" aria-hidden="true"></span>
+          <span>硬件参数设置与数据备份</span>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-settings" aria-label="关闭设置窗口">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Coding Scene Config -->
+      <div class="settings-section">
+        <h3><span class="led code" aria-hidden="true"></span> 写代码场景（CODE）预设</h3>
+        <div class="settings-grid">
+          <div class="field-group">
+            <label for="cfg-code-focus">专注时长（分钟）</label>
+            <input type="number" id="cfg-code-focus" min="1" max="180" />
+          </div>
+          <div class="field-group">
+            <label for="cfg-code-short">短休时长（分钟）</label>
+            <input type="number" id="cfg-code-short" min="1" max="60" />
+          </div>
+          <div class="field-group">
+            <label for="cfg-code-long">长休时长（分钟）</label>
+            <input type="number" id="cfg-code-long" min="1" max="90" />
+          </div>
+          <div class="field-group">
+            <label for="cfg-code-interval">每几轮进入长休</label>
+            <input type="number" id="cfg-code-interval" min="2" max="10" />
+          </div>
+        </div>
+        <div class="switch-row">
+          <label for="cfg-code-auto">归零自动切入下一阶段（关闭则进入心流超额模式）</label>
+          <input type="checkbox" id="cfg-code-auto" />
+        </div>
+      </div>
+
+      <!-- Video Scene Config -->
+      <div class="settings-section">
+        <h3><span class="led video" aria-hidden="true"></span> 剪视频场景（VIDEO）预设</h3>
+        <div class="settings-grid">
+          <div class="field-group">
+            <label for="cfg-video-focus">专注时长（分钟）</label>
+            <input type="number" id="cfg-video-focus" min="1" max="180" />
+          </div>
+          <div class="field-group">
+            <label for="cfg-video-short">短休时长（分钟）</label>
+            <input type="number" id="cfg-video-short" min="1" max="60" />
+          </div>
+          <div class="field-group">
+            <label for="cfg-video-long">长休时长（分钟）</label>
+            <input type="number" id="cfg-video-long" min="1" max="90" />
+          </div>
+          <div class="field-group">
+            <label for="cfg-video-interval">每几轮进入长休</label>
+            <input type="number" id="cfg-video-interval" min="2" max="10" />
+          </div>
+        </div>
+        <div class="switch-row">
+          <label for="cfg-video-auto">归零自动切入下一阶段（关闭则进入心流超额模式）</label>
+          <input type="checkbox" id="cfg-video-auto" />
+        </div>
+      </div>
+
+      <!-- JSON Backup & Maintenance -->
+      <div class="settings-section">
+        <h3>本地数据备份与维护（JSON）</h3>
+        <div class="backup-actions">
+          <button type="button" class="hw-btn primary-key" id="btn-export-json">导出 JSON 备份</button>
+          <button type="button" class="hw-btn" id="btn-import-trigger">导入 JSON 备份</button>
+          <input type="file" id="import-file-input" accept=".json,application/json" style="display:none;" />
+          <button type="button" class="hw-btn" id="btn-clear-completed">清理已完成任务</button>
+          <button type="button" class="hw-btn danger-key" id="btn-reset-all">重置全部数据</button>
+        </div>
+
+        <div class="import-preview" id="import-preview">
+          <div id="import-summary"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="hw-btn primary-key" id="btn-import-merge">合并导入（保留现有）</button>
+            <button type="button" class="hw-btn danger-key" id="btn-import-replace">覆盖全部数据</button>
+            <button type="button" class="hw-btn" id="btn-import-cancel">取消</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="hw-btn" data-close-modal="modal-settings">取消</button>
+        <button type="button" class="hw-btn primary-key" id="btn-save-settings">保存参数</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       KEYBOARD SHORTCUTS MODAL
+       ====================================================================== -->
+  <div class="modal-backdrop" id="modal-help" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="modal-panel" style="max-width:480px;">
+      <div class="modal-head">
+        <div class="modal-title" id="help-modal-title">
+          <span class="led on" aria-hidden="true"></span>
+          <span>硬件面板快捷键速查</span>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-help" aria-label="关闭快捷键面板">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="kbd-grid">
+        <div class="kbd-row"><span>开始 / 暂停计时</span><span class="kbd-cap">Space</span></div>
+        <div class="kbd-row"><span>重置当前计时</span><span class="kbd-cap">R</span></div>
+        <div class="kbd-row"><span>超额态结算并休息</span><span class="kbd-cap">Enter</span></div>
+        <div class="kbd-row"><span>切换写代码 / 剪视频 / 全部</span><span class="kbd-cap">1 / 2 / 3</span></div>
+        <div class="kbd-row"><span>纯净专注视图（Zen）</span><span class="kbd-cap">Z</span></div>
+        <div class="kbd-row"><span>切换铝灰 / 深炭黑主题</span><span class="kbd-cap">T</span></div>
+        <div class="kbd-row"><span>新建任务</span><span class="kbd-cap">N</span></div>
+        <div class="kbd-row"><span>展开并聚焦速记条</span><span class="kbd-cap">Q</span></div>
+        <div class="kbd-row"><span>静音 / 恢复环境音</span><span class="kbd-cap">M</span></div>
+        <div class="kbd-row"><span>参数设置与 JSON 备份</span><span class="kbd-cap">S</span></div>
+        <div class="kbd-row"><span>快捷键速查</span><span class="kbd-cap">?</span></div>
+        <div class="kbd-row"><span>退出专注视图 / 弹窗</span><span class="kbd-cap">Esc</span></div>
+      </div>
+      <p style="margin:12px 0 0;font-size:12px;color:var(--text-muted);">
+        提示：光标在任意输入框中打字时，单键快捷键会自动暂停拦截，按 Esc 可退出输入。
+      </p>
+    </div>
+  </div>
+
+  <!-- Toast Rail -->
+  <div class="toast-rail" id="toast-rail" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         CONSTANTS & DEFAULT SCHEMA
+         ======================================================================== */
+      const STORAGE_KEY = 'chronodeck_workbench_v1';
+      const DIAL_CIRCUMFERENCE = 2 * Math.PI * 104; // 653.451
+
+      const WORKFLOW_TEMPLATES = {
+        video_full: {
+          defaultTitle: '视频剪辑全流程',
+          scene: 'video',
+          estPomodoros: 5,
+          subtasks: [
+            '整理素材与建库分轨',
+            '粗剪定故事结构与节奏',
+            '精剪补 B-roll 与转场',
+            '字幕校对、配音与 BGM 混音',
+            '调色母版检查与渲染导出'
+          ]
+        },
+        code_feat: {
+          defaultTitle: '新功能模块开发',
+          scene: 'code',
+          estPomodoros: 4,
+          subtasks: [
+            '拆解需求与数据结构设计',
+            '核心逻辑编码实现',
+            '联调与异常边界自测',
+            '代码整理与 Commit 提交'
+          ]
+        },
+        code_bug: {
+          defaultTitle: '线上问题排查修复',
+          scene: 'code',
+          estPomodoros: 2,
+          subtasks: [
+            '稳定复现并定位报错链路',
+            '分析根因并编写修复补丁',
+            '回归验证与补充防护检查'
+          ]
+        }
+      };
+
+      const uid = () => 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+
+      const getDateKey = (date = new Date()) => {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      };
+
+      const formatMMSS = (totalSec) => {
+        const safe = Math.max(0, Math.floor(totalSec));
+        const m = Math.floor(safe / 60);
+        const s = safe % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      };
+
+      const formatClockHM = (ms) => {
+        const d = new Date(ms);
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      };
+
+      function createDefaultState() {
+        const codeTaskId = uid();
+        const videoTaskId = uid();
+        return {
+          version: 1,
+          theme: 'aluminum',
+          activeScene: 'code',
+          lastWorkScene: 'code',
+          taskFilter: 'active',
+          telemetryTab: 'matrix',
+          scratchExpanded: false,
+          hasSeedSamples: true,
+          sceneConfigs: {
+            code: {
+              focusMin: 50,
+              shortBreakMin: 10,
+              longBreakMin: 20,
+              longBreakEvery: 4,
+              alertMode: 'chime',
+              ambientType: 'off',
+              ambientVolume: 35,
+              autoAdvance: false
+            },
+            video: {
+              focusMin: 45,
+              shortBreakMin: 10,
+              longBreakMin: 20,
+              longBreakEvery: 4,
+              alertMode: 'gentle',
+              ambientType: 'off',
+              ambientVolume: 25,
+              autoAdvance: false
+            }
+          },
+          activeTaskId: codeTaskId,
+          tasks: [
+            {
+              id: codeTaskId,
+              title: '实现核心状态管理与本地持久化',
+              scene: 'code',
+              estPomodoros: 3,
+              donePomodoros: 0,
+              completed: false,
+              expanded: true,
+              isSeed: true,
+              subtasks: [
+                { id: uid(), text: '梳理数据结构与边界条件', done: true },
+                { id: uid(), text: '完成主流程编码与联调', done: false },
+                { id: uid(), text: '自测异常场景并提交代码', done: false }
+              ],
+              createdAt: Date.now() - 120000
+            },
+            {
+              id: videoTaskId,
+              title: '本期教程成片粗剪与字幕精修',
+              scene: 'video',
+              estPomodoros: 4,
+              donePomodoros: 0,
+              completed: false,
+              expanded: false,
+              isSeed: true,
+              subtasks: [
+                { id: uid(), text: '整理录屏与口播素材分轨', done: false },
+                { id: uid(), text: '粗剪气口并拉通全片节奏', done: false },
+                { id: uid(), text: '补 B-roll、字幕与 BGM 混音', done: false },
+                { id: uid(), text: '成片核验与 4K 渲染导出', done: false }
+              ],
+              createdAt: Date.now() - 60000
+            }
+          ],
+          scratchpad: [
+            {
+              id: uid(),
+              timecode: '04:12',
+              text: '此处补一段特写 B-roll，并把 BGM 压低 4dB',
+              scene: 'video',
+              isSeed: true,
+              createdAt: Date.now() - 30000
+            }
+          ],
+          sessions: [],
+          timer: {
+            phase: 'focus',           // 'focus' | 'shortBreak' | 'longBreak'
+            status: 'idle',           // 'idle' | 'running' | 'paused' | 'overtime'
+            scene: 'code',            // scene bound to the running session
+            plannedSec: 50 * 60,
+            accumulatedMs: 0,
+            startedAtMs: null,
+            sessionStartedWallMs: null,
+            completedFocusCycles: 0,
+            alertFired: false
+          }
+        };
+      }
+
+      /* ========================================================================
+         PURE OFFLINE WEB AUDIO SYNTHESIZER
+         ======================================================================== */
+      class AudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.ambientNodes = null;
+          this.currentType = 'off';
+          this.muted = false;
+          this.volume = 0.35;
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            this.ctx = new AC();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        playAlert(mode) {
+          if (mode === 'visual') return;
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+
+          const now = ctx.currentTime;
+          if (mode === 'gentle') {
+            // Soft single damped harmonic ping — safe for video editing headphones
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(659.25, now); // E5
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.08, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.46);
+            return;
+          }
+
+          // Default 'chime': warm Braun-inspired dual-note fifth bell (C5 -> G5)
+          const notes = [
+            { freq: 523.25, delay: 0, peak: 0.14, dur: 0.95 },
+            { freq: 783.99, delay: 0.17, peak: 0.12, dur: 1.25 }
+          ];
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(2400, now);
+          lp.connect(ctx.destination);
+
+          notes.forEach((n) => {
+            const t = now + n.delay;
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc1.type = 'sine';
+            osc2.type = 'triangle';
+            osc1.frequency.setValueAtTime(n.freq, t);
+            osc2.frequency.setValueAtTime(n.freq * 2, t);
+            const g2 = ctx.createGain();
+            g2.gain.setValueAtTime(0.18, t);
+
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(n.peak, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + n.dur);
+
+            osc1.connect(g);
+            osc2.connect(g2).connect(g);
+            g.connect(lp);
+            osc1.start(t);
+            osc2.start(t);
+            osc1.stop(t + n.dur + 0.05);
+            osc2.stop(t + n.dur + 0.05);
+          });
+        }
+
+        createNoiseBuffer(ctx, kind) {
+          const sampleRate = ctx.sampleRate;
+          const length = sampleRate * 4;
+          const buffer = ctx.createBuffer(1, length, sampleRate);
+          const data = buffer.getChannelData(0);
+
+          if (kind === 'brown') {
+            let lastOut = 0;
+            for (let i = 0; i < length; i++) {
+              const white = Math.random() * 2 - 1;
+              lastOut = (lastOut + 0.022 * white) / 1.022;
+              data[i] = lastOut * 3.1;
+            }
+          } else {
+            // Paul Kellet pink noise approximation (smooth & natural for rain/wind)
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+            for (let i = 0; i < length; i++) {
+              const white = Math.random() * 2 - 1;
+              b0 = 0.99886 * b0 + white * 0.0555179;
+              b1 = 0.99332 * b1 + white * 0.0750759;
+              b2 = 0.96900 * b2 + white * 0.1538520;
+              b3 = 0.86650 * b3 + white * 0.3104856;
+              b4 = 0.55000 * b4 + white * 0.5329522;
+              b5 = -0.7616 * b5 - white * 0.0168980;
+              data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.09;
+              b6 = white * 0.115926;
+            }
+          }
+          // Gentle crossfade on ends to eliminate loop click
+          const fade = Math.floor(sampleRate * 0.05);
+          for (let i = 0; i < fade; i++) {
+            const ratio = i / fade;
+            data[i] *= ratio;
+            data[length - 1 - i] *= ratio;
+          }
+          return buffer;
+        }
+
+        stopAmbient() {
+          if (!this.ambientNodes || !this.ctx) {
+            this.currentType = 'off';
+            return;
+          }
+          const { source, lfo, masterGain } = this.ambientNodes;
+          const now = this.ctx.currentTime;
+          try {
+            masterGain.gain.cancelScheduledValues(now);
+            masterGain.gain.setTargetAtTime(0.0001, now, 0.08);
+            setTimeout(() => {
+              try { source.stop(); } catch (_) {}
+              try { if (lfo) lfo.stop(); } catch (_) {}
+            }, 320);
+          } catch (_) {}
+          this.ambientNodes = null;
+          this.currentType = 'off';
+        }
+
+        startAmbient(type, volumePercent) {
+          this.volume = Math.max(0, Math.min(1, volumePercent / 100));
+          if (type === 'off') {
+            this.stopAmbient();
+            return;
+          }
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+
+          if (this.currentType === type && this.ambientNodes) {
+            this.updateAmbientGain();
+            return;
+          }
+          this.stopAmbient();
+
+          const source = ctx.createBufferSource();
+          source.buffer = this.createNoiseBuffer(ctx, type === 'brown' ? 'brown' : 'pink');
+          source.loop = true;
+
+          const masterGain = ctx.createGain();
+          const now = ctx.currentTime;
+          masterGain.gain.setValueAtTime(0.0001, now);
+
+          let lfo = null;
+
+          if (type === 'brown') {
+            const lp = ctx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(420, now);
+            source.connect(lp).connect(masterGain);
+          } else if (type === 'rain') {
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(1250, now);
+            bp.Q.setValueAtTime(0.45, now);
+
+            const shimmerGain = ctx.createGain();
+            shimmerGain.gain.setValueAtTime(0.85, now);
+
+            lfo = ctx.createOscillator();
+            const lfoDepth = ctx.createGain();
+            lfo.frequency.setValueAtTime(0.18, now);
+            lfoDepth.gain.setValueAtTime(0.14, now);
+            lfo.connect(lfoDepth).connect(shimmerGain.gain);
+            lfo.start(now);
+
+            source.connect(bp).connect(shimmerGain).connect(masterGain);
+          } else if (type === 'wind') {
+            const lp = ctx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(340, now);
+            lp.Q.setValueAtTime(2.6, now);
+
+            lfo = ctx.createOscillator();
+            const lfoDepth = ctx.createGain();
+            lfo.frequency.setValueAtTime(0.11, now);
+            lfoDepth.gain.setValueAtTime(175, now);
+            lfo.connect(lfoDepth).connect(lp.frequency);
+            lfo.start(now);
+
+            source.connect(lp).connect(masterGain);
+          }
+
+          masterGain.connect(ctx.destination);
+          source.start(now);
+          this.ambientNodes = { source, lfo, masterGain };
+          this.currentType = type;
+          this.updateAmbientGain();
+        }
+
+        updateAmbientGain() {
+          if (!this.ambientNodes || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const scale = this.currentType === 'brown' ? 0.34 : this.currentType === 'rain' ? 0.42 : 0.38;
+          const target = this.muted ? 0.0001 : Math.max(0.0001, this.volume * scale);
+          this.ambientNodes.masterGain.gain.setTargetAtTime(target, now, 0.12);
+        }
+
+        setVolume(volumePercent) {
+          this.volume = Math.max(0, Math.min(1, volumePercent / 100));
+          this.updateAmbientGain();
+        }
+
+        setMuted(isMuted) {
+          this.muted = isMuted;
+          this.updateAmbientGain();
+        }
+      }
+
+      /* ========================================================================
+         STATE LOAD / PERSISTENCE
+         ======================================================================== */
+      let state = loadState();
+      const audio = new AudioEngine();
+      let estInputValue = 2;
+      let pendingImportData = null;
+      let resetConfirmArmed = false;
+      let resetConfirmTimer = null;
+      let videoAutoMutedAmbient = false;
+      let savedCodeAmbientBeforeVideo = 'off';
+      let titleBlinkToggle = false;
+      let tickInterval = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            sceneConfigs: {
+              code: { ...def.sceneConfigs.code, ...(parsed.sceneConfigs?.code || {}) },
+              video: { ...def.sceneConfigs.video, ...(parsed.sceneConfigs?.video || {}) }
+            },
+            timer: { ...def.timer, ...(parsed.timer || {}) },
+            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : def.tasks,
+            scratchpad: Array.isArray(parsed.scratchpad) ? parsed.scratchpad : [],
+            sessions: Array.isArray(parsed.sessions) ? parsed.sessions : []
+          };
+        } catch (err) {
+          console.warn('State recovery fallback:', err);
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Failed to persist localStorage:', err);
+        }
+      }
+
+      /* ========================================================================
+         DOM CACHE & SVG DIAL TICKS INITIALIZATION
+         ======================================================================== */
+      const $ = (sel) => document.querySelector(sel);
+      const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+      const dom = {
+        chassis: $('#chassis'),
+        masterLed: $('#master-led'),
+        timerLed: $('#timer-led'),
+        timerSceneBadge: $('#timer-scene-badge'),
+        dialTicks: $('#dial-ticks'),
+        dialProgress: $('#dial-progress-arc'),
+        dialPointer: $('#dial-pointer'),
+        lcdLed: $('#lcd-led'),
+        lcdPhaseLabel: $('#lcd-phase-label'),
+        lcdTime: $('#lcd-time'),
+        lcdSub: $('#lcd-sub'),
+        cyclePips: $('#cycle-pips'),
+        btnStartPause: $('#btn-start-pause'),
+        startIcon: $('#start-icon'),
+        startLabel: $('#start-label'),
+        btnReset: $('#btn-reset'),
+        btnSkip: $('#btn-skip'),
+        skipLabel: $('#skip-label'),
+        overtimeBanner: $('#overtime-banner'),
+        btnOvertimeFinish: $('#btn-overtime-finish'),
+        focusSlotContainer: $('#focus-slot-container'),
+        focusSlotCount: $('#focus-slot-count'),
+        ambientVolume: $('#ambient-volume'),
+        ambientVolLabel: $('#ambient-vol-label'),
+        btnAmbientMute: $('#btn-ambient-mute'),
+        muteIcon: $('#mute-icon'),
+        videoAudioNotice: $('#video-audio-notice'),
+        btnForceAmbient: $('#btn-force-ambient'),
+        btnNotifyPerm: $('#btn-notify-perm'),
+        taskAddForm: $('#task-add-form'),
+        newTaskTitle: $('#new-task-title'),
+        newTaskScene: $('#new-task-scene'),
+        estValue: $('#est-value'),
+        seedNotice: $('#seed-notice'),
+        taskList: $('#task-list'),
+        countActive: $('#count-active'),
+        countDone: $('#count-done'),
+        scratchBay: $('#scratch-bay'),
+        scratchHeader: $('#scratch-header'),
+        scratchChevron: $('#scratch-chevron'),
+        scratchCountBadge: $('#scratch-count-badge'),
+        scratchForm: $('#scratch-form'),
+        scratchTc: $('#scratch-tc'),
+        scratchText: $('#scratch-text'),
+        scratchList: $('#scratch-list'),
+        kpiPomodoros: $('#kpi-pomodoros'),
+        kpiMinutes: $('#kpi-minutes'),
+        kpiOvertime: $('#kpi-overtime'),
+        splitCodeLabel: $('#split-code-label'),
+        splitVideoLabel: $('#split-video-label'),
+        splitBarCode: $('#split-bar-code'),
+        splitBarVideo: $('#split-bar-video'),
+        matrixChart: $('#matrix-chart'),
+        todayLogCount: $('#today-log-count'),
+        todayLogList: $('#today-log-list'),
+        telemetryMatrixView: $('#telemetry-matrix-view'),
+        telemetryLogView: $('#telemetry-log-view'),
+        btnZen: $('#btn-zen'),
+        btnTheme: $('#btn-theme'),
+        themeLabel: $('#theme-label'),
+        themeIcon: $('#theme-icon'),
+        toastRail: $('#toast-rail'),
+        favicon: $('#dynamic-favicon')
+      };
+
+      function buildDialTicks() {
+        const NS = 'http://www.w3.org/2000/svg';
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < 60; i++) {
+          const angle = (i * 6 - 90) * (Math.PI / 180);
+          const isMajor = i % 5 === 0;
+          const rOuter = 127;
+          const rInner = isMajor ? 116 : 121;
+          const line = document.createElementNS(NS, 'line');
+          line.setAttribute('x1', (140 + Math.cos(angle) * rInner).toFixed(2));
+          line.setAttribute('y1', (140 + Math.sin(angle) * rInner).toFixed(2));
+          line.setAttribute('x2', (140 + Math.cos(angle) * rOuter).toFixed(2));
+          line.setAttribute('y2', (140 + Math.sin(angle) * rOuter).toFixed(2));
+          line.setAttribute('stroke', isMajor ? 'var(--tick-major)' : 'var(--tick-minor)');
+          line.setAttribute('stroke-width', isMajor ? '1.8' : '1');
+          frag.appendChild(line);
+        }
+        dom.dialTicks.appendChild(frag);
+      }
+
+      /* ========================================================================
+         TOAST & NOTIFICATIONS
+         ======================================================================== */
+      function showToast(msg) {
+        const pill = document.createElement('div');
+        pill.className = 'toast-pill';
+        pill.textContent = msg;
+        dom.toastRail.appendChild(pill);
+        setTimeout(() => {
+          pill.style.opacity = '0';
+          pill.style.transition = 'opacity 220ms ease';
+          setTimeout(() => pill.remove(), 240);
+        }, 2800);
+      }
+
+      function sendDesktopNotification(title, body) {
+        if (!('Notification' in window)) return;
+        if (Notification.permission === 'granted') {
+          try {
+            new Notification(title, { body });
+          } catch (_) {}
+        }
+      }
+
+      function flashChassis() {
+        dom.chassis.classList.add('alert-flash');
+        setTimeout(() => dom.chassis.classList.remove('alert-flash'), 1800);
+      }
+
+      function updateFavicon(colorHex) {
+        const bg = state.theme === 'charcoal' ? '%231E2127' : '%23EAE8E2';
+        const stroke = state.theme === 'charcoal' ? '%2339404D' : '%23B8B4AB';
+        const enc = encodeURIComponent(colorHex);
+        dom.favicon.href = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='${bg}' stroke='${stroke}' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='${enc}'/%3E%3C/svg%3E`;
+      }
+
+      /* ========================================================================
+         HELPERS FOR ACTIVE WORK SCENE & CONFIG
+         ======================================================================== */
+      function getEffectiveWorkScene() {
+        if (state.activeScene === 'code' || state.activeScene === 'video') {
+          return state.activeScene;
+        }
+        const bound = state.tasks.find((t) => t.id === state.activeTaskId);
+        if (bound) return bound.scene;
+        return state.lastWorkScene || 'code';
+      }
+
+      function getSceneCfg(scene = getEffectiveWorkScene()) {
+        return state.sceneConfigs[scene === 'video' ? 'video' : 'code'];
+      }
+
+      function getPhaseDurationSec(phase, scene) {
+        const cfg = getSceneCfg(scene);
+        if (phase === 'shortBreak') return cfg.shortBreakMin * 60;
+        if (phase === 'longBreak') return cfg.longBreakMin * 60;
+        return cfg.focusMin * 60;
+      }
+
+      function getElapsedMs() {
+        const t = state.timer;
+        if (t.status === 'running' || t.status === 'overtime') {
+          return t.accumulatedMs + Math.max(0, Date.now() - (t.startedAtMs || Date.now()));
+        }
+        return t.accumulatedMs;
+      }
+
+      /* ========================================================================
+         TIMER ENGINE (DRIFT-FREE WALL CLOCK + FLOW OVERTIME)
+         ======================================================================== */
+      function startTimer() {
+        const t = state.timer;
+        const workScene = getEffectiveWorkScene();
+        if (t.status === 'idle') {
+          t.scene = workScene;
+          t.plannedSec = getPhaseDurationSec(t.phase, workScene);
+          t.accumulatedMs = 0;
+          t.alertFired = false;
+          t.sessionStartedWallMs = Date.now();
+        }
+        t.startedAtMs = Date.now();
+        const elapsedMs = getElapsedMs();
+        t.status = (t.phase === 'focus' && elapsedMs >= t.plannedSec * 1000) ? 'overtime' : 'running';
+
+        // Ensure Web Audio unlocked on gesture & resume configured ambient if applicable
+        audio.ensureContext();
+        const cfg = getSceneCfg(workScene);
+        if (cfg.ambientType !== 'off' && !(workScene === 'video' && videoAutoMutedAmbient)) {
+          audio.startAmbient(cfg.ambientType, cfg.ambientVolume);
+        }
+
+        saveState();
+        renderTimer();
+      }
+
+      function pauseTimer() {
+        const t = state.timer;
+        if (t.status !== 'running' && t.status !== 'overtime') return;
+        t.accumulatedMs = getElapsedMs();
+        t.startedAtMs = null;
+        t.status = 'paused';
+        saveState();
+        renderTimer();
+      }
+
+      function resetTimer(silent = false) {
+        const t = state.timer;
+        const workScene = getEffectiveWorkScene();
+        t.status = 'idle';
+        t.scene = workScene;
+        t.plannedSec = getPhaseDurationSec(t.phase, workScene);
+        t.accumulatedMs = 0;
+        t.startedAtMs = null;
+        t.sessionStartedWallMs = null;
+        t.alertFired = false;
+        saveState();
+        renderTimer();
+        if (!silent) showToast('计时器已归零');
+      }
+
+      function selectPhase(phase, autoStart = false) {
+        const t = state.timer;
+        const workScene = getEffectiveWorkScene();
+        t.phase = phase;
+        t.status = 'idle';
+        t.scene = workScene;
+        t.plannedSec = getPhaseDurationSec(phase, workScene);
+        t.accumulatedMs = 0;
+        t.startedAtMs = null;
+        t.sessionStartedWallMs = null;
+        t.alertFired = false;
+        saveState();
+        if (autoStart) {
+          startTimer();
+        } else {
+          renderTimer();
+        }
+      }
+
+      function recordCompletedFocusSession(elapsedSec) {
+        const t = state.timer;
+        const scene = t.scene || getEffectiveWorkScene();
+        const boundTask = state.tasks.find((item) => item.id === state.activeTaskId) || null;
+        const plannedSec = t.plannedSec;
+        const actualSec = Math.max(60, Math.round(elapsedSec));
+        const overtimeSec = Math.max(0, actualSec - plannedSec);
+
+        const endedAt = Date.now();
+        const startedAt = t.sessionStartedWallMs || (endedAt - actualSec * 1000);
+
+        state.sessions.unshift({
+          id: uid(),
+          taskId: boundTask ? boundTask.id : null,
+          taskTitle: boundTask ? boundTask.title : (scene === 'video' ? '自由剪辑专注' : '自由编码专注'),
+          scene,
+          plannedSec,
+          actualSec,
+          overtimeSec,
+          startedAt,
+          endedAt,
+          dateKey: getDateKey(new Date(endedAt))
+        });
+
+        if (boundTask) {
+          boundTask.donePomodoros = (boundTask.donePomodoros || 0) + 1;
+        }
+        t.completedFocusCycles = (t.completedFocusCycles || 0) + 1;
+
+        const totalMin = Math.round(actualSec / 60);
+        const otMin = Math.round(overtimeSec / 60);
+        showToast(otMin > 0
+          ? `已记录 ${totalMin} 分钟专注（含 ${otMin} 分钟心流超额）`
+          : `完成 1 轮番茄（${totalMin} 分钟），已计入遥测`);
+      }
+
+      function finishFocusAndBreak(startBreakNow = true) {
+        const t = state.timer;
+        const elapsedSec = Math.floor(getElapsedMs() / 1000);
+        if (elapsedSec >= 60 || t.status === 'overtime') {
+          recordCompletedFocusSession(Math.max(elapsedSec, t.status === 'overtime' ? t.plannedSec : elapsedSec));
+        } else {
+          showToast('已跳过本轮专注（不足 1 分钟未计入统计）');
+        }
+        const cfg = getSceneCfg(t.scene || getEffectiveWorkScene());
+        const isLong = t.completedFocusCycles > 0 && (t.completedFocusCycles % cfg.longBreakEvery === 0);
+        const nextPhase = isLong ? 'longBreak' : 'shortBreak';
+        saveState();
+        renderTasks();
+        renderFocusSlot();
+        renderTelemetry();
+        selectPhase(nextPhase, startBreakNow);
+      }
+
+      function handleTimerTick() {
+        const t = state.timer;
+        if (t.status !== 'running' && t.status !== 'overtime') return;
+
+        const elapsedMs = getElapsedMs();
+        const plannedMs = t.plannedSec * 1000;
+
+        if (elapsedMs >= plannedMs) {
+          if (t.phase === 'focus') {
+            const cfg = getSceneCfg(t.scene || getEffectiveWorkScene());
+            if (!t.alertFired) {
+              t.alertFired = true;
+              audio.playAlert(cfg.alertMode);
+              flashChassis();
+              const sceneText = t.scene === 'video' ? '剪视频' : '写代码';
+              sendDesktopNotification(
+                `ChronoDeck · ${sceneText}番茄完成`,
+                cfg.autoAdvance ? '已自动切换至休息阶段' : '计时已归零，现已顺延进入心流超额模式'
+              );
+            }
+
+            if (cfg.autoAdvance) {
+              finishFocusAndBreak(true);
+              return;
+            } else if (t.status !== 'overtime') {
+              t.status = 'overtime';
+              saveState();
+            }
+          } else {
+            // Break finished
+            const cfg = getSceneCfg(t.scene || getEffectiveWorkScene());
+            if (!t.alertFired) {
+              t.alertFired = true;
+              audio.playAlert(cfg.alertMode);
+              flashChassis();
+              sendDesktopNotification('ChronoDeck · 休息结束', '准备好开启下一轮专注了吗？');
+              showToast('休息时间结束，准备进入下一轮专注');
+            }
+            selectPhase('focus', cfg.autoAdvance);
+            return;
+          }
+        }
+
+        if (t.status === 'overtime') {
+          titleBlinkToggle = !titleBlinkToggle;
+        }
+        renderTimer();
+      }
+
+      /* ========================================================================
+         SCENE SWITCHING (CODE / VIDEO / ALL)
+         ======================================================================== */
+      function switchScene(newScene) {
+        if (!['code', 'video', 'all'].includes(newScene)) return;
+        const prevScene = state.activeScene;
+        state.activeScene = newScene;
+        if (newScene === 'code' || newScene === 'video') {
+          state.lastWorkScene = newScene;
+          dom.newTaskScene.value = newScene;
+        }
+
+        const effective = getEffectiveWorkScene();
+        const t = state.timer;
+
+        // Timer preset adaptation (safe: never interrupt active timer)
+        if (t.status === 'idle') {
+          t.scene = effective;
+          t.plannedSec = getPhaseDurationSec(t.phase, effective);
+        } else if (prevScene !== newScene && newScene !== 'all') {
+          showToast(`计时进行中，仅切换任务视图；下轮将应用「${newScene === 'video' ? '剪视频' : '写代码'}」预设`);
+        }
+
+        // Audio scene intelligence: protect headphones in video editing mode
+        if (newScene === 'video') {
+          const codeCfg = state.sceneConfigs.code;
+          if (audio.currentType !== 'off') {
+            savedCodeAmbientBeforeVideo = codeCfg.ambientType;
+            videoAutoMutedAmbient = true;
+            audio.stopAmbient();
+            showToast('剪视频模式已自动静音环境音，避免干扰音轨监听');
+          } else {
+            videoAutoMutedAmbient = false;
+          }
+        } else if (newScene === 'code') {
+          if (videoAutoMutedAmbient && savedCodeAmbientBeforeVideo !== 'off') {
+            videoAutoMutedAmbient = false;
+            state.sceneConfigs.code.ambientType = savedCodeAmbientBeforeVideo;
+            audio.startAmbient(savedCodeAmbientBeforeVideo, state.sceneConfigs.code.ambientVolume);
+            showToast('已切回写代码模式并柔和恢复环境音');
+          } else {
+            videoAutoMutedAmbient = false;
+          }
+        }
+
+        saveState();
+        renderAll();
+      }
+
+      /* ========================================================================
+         RENDERING FUNCTIONS
+         ======================================================================== */
+      function syncDocumentAttributes() {
+        const root = document.documentElement;
+        const effective = getEffectiveWorkScene();
+        root.setAttribute('data-theme', state.theme);
+        root.setAttribute('data-scene', state.timer.status === 'idle' ? effective : (state.timer.scene || effective));
+        root.setAttribute('data-phase', state.timer.phase);
+        root.setAttribute('data-status', state.timer.status);
+
+        // Theme button label
+        dom.themeLabel.textContent = state.theme === 'aluminum' ? '炭黑' : '铝灰';
+        dom.themeIcon.innerHTML = state.theme === 'aluminum'
+          ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+          : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>';
+
+        // Scene rocker states
+        $$('[data-scene-select]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.sceneSelect === state.activeScene));
+        });
+      }
+
+      function renderTimer() {
+        syncDocumentAttributes();
+        const t = state.timer;
+        const effective = t.status === 'idle' ? getEffectiveWorkScene() : (t.scene || getEffectiveWorkScene());
+        const cfg = getSceneCfg(effective);
+        const elapsedMs = getElapsedMs();
+        const plannedMs = Math.max(1000, t.plannedSec * 1000);
+
+        let displayStr = '';
+        let progressRatio = 1; // 1 = full circle remaining, 0 = empty
+
+        if (t.status === 'overtime') {
+          const otSec = Math.floor(Math.max(0, elapsedMs - plannedMs) / 1000);
+          displayStr = '+' + formatMMSS(otSec);
+          progressRatio = 1;
+        } else {
+          const remainSec = Math.max(0, Math.ceil((plannedMs - elapsedMs) / 1000));
+          displayStr = formatMMSS(remainSec);
+          progressRatio = Math.max(0, Math.min(1, (plannedMs - elapsedMs) / plannedMs));
+        }
+
+        dom.lcdTime.textContent = displayStr;
+
+        // Dial SVG progress & pointer angle
+        const dashOffset = DIAL_CIRCUMFERENCE * (1 - progressRatio);
+        dom.dialProgress.style.strokeDashoffset = dashOffset.toFixed(2);
+        const angleDeg = t.status === 'overtime'
+          ? ((Math.floor(Math.max(0, elapsedMs - plannedMs) / 1000) % 60) * 6)
+          : (progressRatio * 360);
+        dom.dialPointer.style.transform = `rotate(${angleDeg.toFixed(2)}deg)`;
+
+        // Phase tabs
+        $$('[data-phase-select]').forEach((tab) => {
+          tab.setAttribute('aria-selected', String(tab.dataset.phaseSelect === t.phase));
+        });
+
+        // Badges & LEDs
+        const sceneLabel = effective === 'video' ? '剪视频' : '写代码';
+        const sceneCode = effective === 'video' ? 'VIDEO' : 'CODE';
+        dom.timerSceneBadge.textContent = `${sceneLabel} ${cfg.focusMin}/${cfg.shortBreakMin}`;
+
+        const phaseLabels = {
+          focus: `FOCUS · ${sceneCode}`,
+          shortBreak: 'SHORT BREAK',
+          longBreak: 'LONG BREAK'
+        };
+        dom.lcdPhaseLabel.textContent = t.status === 'overtime' ? 'FLOW OVERTIME' : phaseLabels[t.phase];
+
+        const isActive = t.status === 'running' || t.status === 'overtime';
+        dom.lcdLed.className = 'led' + (isActive ? ' on pulse' : (t.status === 'paused' ? ' on' : ''));
+        dom.timerLed.className = 'led' + (isActive ? ' on pulse' : ' on');
+        dom.masterLed.className = 'led' + (isActive ? ' on pulse' : ' on');
+
+        // Sub-line ETA / status
+        if (t.status === 'overtime') {
+          dom.lcdSub.textContent = `已完成 ${cfg.focusMin}m · 顺延记录中`;
+        } else if (t.status === 'running') {
+          const etaMs = Date.now() + Math.max(0, plannedMs - elapsedMs);
+          dom.lcdSub.textContent = `预计 ${formatClockHM(etaMs)} 结束`;
+        } else if (t.status === 'paused') {
+          dom.lcdSub.textContent = '已暂停 · 按 Space 继续';
+        } else {
+          const bound = state.tasks.find((item) => item.id === state.activeTaskId);
+          dom.lcdSub.textContent = bound ? `目标：${bound.title}` : '按 Space 开始专注';
+        }
+
+        // Cycle Pips (towards Long Break)
+        const every = Math.max(2, cfg.longBreakEvery || 4);
+        const filled = (t.completedFocusCycles || 0) % every;
+        let pipsHtml = '';
+        for (let i = 0; i < every; i++) {
+          pipsHtml += `<span class="cycle-pip${i < filled ? ' filled' : ''}"></span>`;
+        }
+        dom.cyclePips.innerHTML = pipsHtml;
+
+        // Preset active state
+        const currentSig = `${cfg.focusMin},${cfg.shortBreakMin},${cfg.longBreakMin}`;
+        $$('[data-preset]').forEach((chip) => {
+          chip.classList.toggle('active', chip.dataset.preset === currentSig);
+        });
+
+        // Transport Buttons
+        if (t.status === 'running' || t.status === 'overtime') {
+          dom.startIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+          dom.startLabel.textContent = t.status === 'overtime' ? '暂停超额' : '暂停计时';
+        } else if (t.status === 'paused') {
+          dom.startIcon.innerHTML = '<polygon points="6,4 20,12 6,20"/>';
+          dom.startLabel.textContent = '继续计时';
+        } else {
+          dom.startIcon.innerHTML = '<polygon points="6,4 20,12 6,20"/>';
+          dom.startLabel.textContent = t.phase === 'focus' ? '开始专注' : '开始休息';
+        }
+
+        dom.skipLabel.textContent = t.phase === 'focus'
+          ? (t.status === 'overtime' ? '结束归零' : (t.status === 'running' || t.status === 'paused' ? '完成' : '切休息'))
+          : '跳回专注';
+
+        dom.overtimeBanner.classList.toggle('visible', t.status === 'overtime');
+
+        // Document Title & Dynamic Favicon
+        const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#0B63E6';
+        updateFavicon(accentHex);
+
+        const bound = state.tasks.find((item) => item.id === state.activeTaskId);
+        const shortTask = bound ? ` ${bound.title.slice(0, 14)}` : '';
+        if (t.status === 'overtime') {
+          const prefix = titleBlinkToggle ? '▲' : '●';
+          document.title = `${prefix} ${displayStr} 心流 [${sceneLabel}]${shortTask}`;
+        } else if (t.status === 'running') {
+          const tag = t.phase === 'focus' ? sceneLabel : '休息中';
+          document.title = `${displayStr} · [${tag}]${shortTask} — CHRONODECK`;
+        } else if (t.status === 'paused') {
+          document.title = `❚❚ ${displayStr} · 已暂停 — CHRONODECK`;
+        } else {
+          document.title = 'CHRONODECK · 本地专注工作台';
+        }
+      }
+
+      function renderFocusSlot() {
+        const task = state.tasks.find((t) => t.id === state.activeTaskId);
+        if (!task) {
+          dom.focusSlotCount.textContent = '未绑定';
+          dom.focusSlotContainer.innerHTML = `
+            <div class="focus-slot-empty">
+              <span>尚未锁定焦点任务，可点击右侧任务「聚焦」或直接开始自由专注。</span>
+            </div>
+          `;
+          return;
+        }
+
+        const doneP = task.donePomodoros || 0;
+        const estP = Math.max(1, task.estPomodoros || 1);
+        dom.focusSlotCount.textContent = `${doneP} / ${estP} 番茄`;
+
+        let pips = '';
+        const totalShow = Math.min(12, Math.max(estP, doneP));
+        for (let i = 0; i < totalShow; i++) {
+          if (i < doneP && i < estP) pips += '<span class="tomato-pip done"></span>';
+          else if (i < doneP && i >= estP) pips += '<span class="tomato-pip extra"></span>';
+          else pips += '<span class="tomato-pip"></span>';
+        }
+
+        const nextSub = (task.subtasks || []).find((s) => !s.done);
+        const subCount = (task.subtasks || []).length;
+        const subDone = (task.subtasks || []).filter((s) => s.done).length;
+
+        const nextSubHtml = nextSub
+          ? `<div class="next-subtask-bar">
+               <label for="focus-sub-${nextSub.id}">
+                 <input type="checkbox" id="focus-sub-${nextSub.id}" name="focus-sub-${nextSub.id}" data-focus-subtask="${nextSub.id}" />
+                 <span>下一步：${escapeHtml(nextSub.text)}</span>
+               </label>
+               <span class="mono" style="font-size:11px;color:var(--text-muted);">${subDone}/${subCount}</span>
+             </div>`
+          : (subCount > 0
+              ? `<div class="next-subtask-bar"><span style="color:var(--break-color);font-weight:600;">全部 ${subCount} 个子步骤已完成</span></div>`
+              : '');
+
+        dom.focusSlotContainer.innerHTML = `
+          <div class="focus-slot-top">
+            <div class="focus-slot-title">${escapeHtml(task.title)}</div>
+            <button type="button" class="icon-btn" id="btn-unbind-focus" title="取消绑定焦点任务" aria-label="取消绑定焦点任务">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="focus-slot-meta">
+            <span class="scene-tag ${task.scene}">${task.scene === 'video' ? 'VIDEO · 剪视频' : 'CODE · 写代码'}</span>
+            <div class="tomato-pips" title="实际 / 预估番茄数">${pips}</div>
+          </div>
+          ${nextSubHtml}
+        `;
+      }
+
+      function renderAudioRack() {
+        const effective = getEffectiveWorkScene();
+        const cfg = getSceneCfg(effective);
+
+        $$('[data-alert-mode]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.alertMode === cfg.alertMode));
+        });
+
+        const shownAmbient = (state.activeScene === 'video' && videoAutoMutedAmbient) ? 'off' : cfg.ambientType;
+        $$('[data-ambient-type]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.ambientType === shownAmbient));
+        });
+
+        dom.ambientVolume.value = cfg.ambientVolume;
+        dom.ambientVolLabel.textContent = audio.muted ? '静音' : `${cfg.ambientVolume}%`;
+        dom.muteIcon.innerHTML = audio.muted
+          ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>'
+          : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>';
+
+        dom.videoAudioNotice.classList.toggle('visible', state.activeScene === 'video' && videoAutoMutedAmbient);
+
+        if ('Notification' in window && Notification.permission === 'granted') {
+          dom.btnNotifyPerm.textContent = '通知已开';
+          dom.btnNotifyPerm.style.color = 'var(--break-color)';
+        } else {
+          dom.btnNotifyPerm.textContent = '桌面通知';
+          dom.btnNotifyPerm.style.color = '';
+        }
+      }
+
+      function renderTasks() {
+        const sceneTasks = state.tasks.filter((t) =>
+          state.activeScene === 'all' ? true : t.scene === state.activeScene
+        );
+        const activeList = sceneTasks.filter((t) => !t.completed);
+        const doneList = sceneTasks.filter((t) => t.completed);
+
+        dom.countActive.textContent = String(activeList.length);
+        dom.countDone.textContent = String(doneList.length);
+
+        $$('[data-task-filter]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.taskFilter === state.taskFilter));
+        });
+
+        const hasAnySeed = state.tasks.some((t) => t.isSeed);
+        dom.seedNotice.classList.toggle('visible', hasAnySeed && state.hasSeedSamples);
+
+        const visibleTasks = state.taskFilter === 'done' ? doneList : activeList;
+
+        if (visibleTasks.length === 0) {
+          const hint = state.taskFilter === 'done'
+            ? '当前场景还没有已完成任务。'
+            : '当前清单为空——输入任务标题或点击上方快捷流程一键拆解步骤。';
+          dom.taskList.innerHTML = `<div class="empty-state">${hint}</div>`;
+          return;
+        }
+
+        dom.taskList.innerHTML = visibleTasks.map((task, idx) => {
+          const isBound = task.id === state.activeTaskId;
+          const subs = task.subtasks || [];
+          const subDone = subs.filter((s) => s.done).length;
+          const doneP = task.donePomodoros || 0;
+          const estP = Math.max(1, task.estPomodoros || 1);
+
+          let pipsHtml = '';
+          const maxShow = Math.min(8, Math.max(estP, doneP));
+          for (let i = 0; i < maxShow; i++) {
+            if (i < doneP && i < estP) pipsHtml += '<span class="tomato-pip done"></span>';
+            else if (i < doneP) pipsHtml += '<span class="tomato-pip extra"></span>';
+            else pipsHtml += '<span class="tomato-pip"></span>';
+          }
+
+          const subDrawerHtml = task.expanded ? `
+            <div class="subtask-drawer">
+              ${subs.map((sub) => `
+                <div class="subtask-item ${sub.done ? 'done' : ''}">
+                  <label for="sub-${sub.id}">
+                    <input type="checkbox" id="sub-${sub.id}" name="sub-${sub.id}" data-toggle-sub="${task.id}:${sub.id}" ${sub.done ? 'checked' : ''} />
+                    <span>${escapeHtml(sub.text)}</span>
+                  </label>
+                  <button type="button" class="icon-btn danger" data-del-sub="${task.id}:${sub.id}" title="删除子步骤" aria-label="删除子步骤">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </div>
+              `).join('')}
+              <div class="subtask-add-row">
+                <input type="text" class="hw-input" id="add-sub-${task.id}" name="add-sub-${task.id}" aria-label="添加子步骤" data-add-sub-input="${task.id}" placeholder="+ 添加子步骤，回车确认…" />
+                <button type="button" class="hw-btn" data-add-sub-btn="${task.id}" style="min-height:30px;padding:0 10px;font-size:12px;">加步骤</button>
+              </div>
+            </div>
+          ` : '';
+
+          return `
+            <article class="task-card ${isBound ? 'is-active' : ''} ${task.completed ? 'is-done' : ''}" data-task-id="${task.id}">
+              <div class="task-main-row">
+                <button type="button" class="hw-check ${task.completed ? 'checked' : ''}" data-toggle-task="${task.id}" aria-label="${task.completed ? '重新打开任务' : '标记完成任务'}">
+                  ${task.completed ? '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                </button>
+                <div class="task-body">
+                  <div class="task-title-line">
+                    <span class="task-title" data-edit-title="${task.id}" title="双击编辑标题">${escapeHtml(task.title)}</span>
+                    <span class="scene-tag ${task.scene}">${task.scene === 'video' ? '剪视频' : '写代码'}</span>
+                  </div>
+                  <div class="task-meta-row">
+                    <span class="tomato-pips" title="实际 / 预估番茄数">${pipsHtml}</span>
+                    <span class="mono">${doneP}/${estP} 番</span>
+                    <button type="button" class="subtask-toggle-btn" data-expand-task="${task.id}">
+                      ${task.expanded ? '▾' : '▸'} 子步骤 ${subDone}/${subs.length}
+                    </button>
+                  </div>
+                </div>
+                <div class="task-actions">
+                  ${!task.completed ? `
+                    <button type="button" class="focus-bind-btn ${isBound ? 'bound' : ''}" data-bind-task="${task.id}">
+                      ${isBound ? '聚焦中' : '聚焦'}
+                    </button>
+                  ` : ''}
+                  ${idx > 0 ? `
+                    <button type="button" class="icon-btn" data-move-task="${task.id}:up" title="上移" aria-label="上移任务">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+                    </button>
+                  ` : ''}
+                  <button type="button" class="icon-btn" data-edit-btn="${task.id}" title="重命名任务" aria-label="重命名任务">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  </button>
+                  <button type="button" class="icon-btn danger" data-del-task="${task.id}" title="删除任务" aria-label="删除任务">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                </div>
+              </div>
+              ${subDrawerHtml}
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderScratchpad() {
+        dom.scratchBay.classList.toggle('expanded', !!state.scratchExpanded);
+        dom.scratchHeader.setAttribute('aria-expanded', String(!!state.scratchExpanded));
+        dom.scratchChevron.style.transform = state.scratchExpanded ? 'rotate(180deg)' : 'rotate(0deg)';
+        dom.scratchCountBadge.textContent = `${state.scratchpad.length} 条 · 按 Q`;
+
+        if (state.scratchpad.length === 0) {
+          dom.scratchList.innerHTML = '<div style="text-align:center;padding:12px;font-size:12px;color:var(--text-muted);">暂无速记。专心中途想到 Bug 或剪辑修改点，可随时按 Q 记下不打断心流。</div>';
+          return;
+        }
+
+        dom.scratchList.innerHTML = state.scratchpad.map((item) => `
+          <div class="scratch-item">
+            <div class="scratch-item-main">
+              <span class="led ${item.scene === 'video' ? 'video' : 'code'}" style="width:6px;height:6px;" aria-hidden="true"></span>
+              ${item.timecode ? `<span class="timecode-pill">${escapeHtml(item.timecode)}</span>` : ''}
+              <span class="scratch-text" title="${escapeHtml(item.text)}">${escapeHtml(item.text)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+              <button type="button" class="tpl-chip" data-scratch-to-task="${item.id}" style="padding:2px 7px;font-size:11px;">转任务</button>
+              <button type="button" class="icon-btn danger" data-del-scratch="${item.id}" title="删除速记" aria-label="删除速记">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderTelemetry() {
+        const todayKey = getDateKey();
+        const todaySessions = state.sessions.filter((s) => s.dateKey === todayKey);
+
+        const totalPomodoros = todaySessions.length;
+        const totalSec = todaySessions.reduce((acc, s) => acc + (s.actualSec || 0), 0);
+        const otSec = todaySessions.reduce((acc, s) => acc + (s.overtimeSec || 0), 0);
+        const codeSec = todaySessions.filter((s) => s.scene !== 'video').reduce((acc, s) => acc + (s.actualSec || 0), 0);
+        const videoSec = todaySessions.filter((s) => s.scene === 'video').reduce((acc, s) => acc + (s.actualSec || 0), 0);
+
+        dom.kpiPomodoros.textContent = String(totalPomodoros);
+        dom.kpiMinutes.textContent = String(Math.round(totalSec / 60));
+        dom.kpiOvertime.textContent = String(Math.round(otSec / 60));
+        dom.todayLogCount.textContent = String(totalPomodoros);
+
+        const codeMin = Math.round(codeSec / 60);
+        const videoMin = Math.round(videoSec / 60);
+        dom.splitCodeLabel.textContent = `${codeMin}m`;
+        dom.splitVideoLabel.textContent = `${videoMin}m`;
+
+        const totalSplit = codeSec + videoSec;
+        dom.splitBarCode.style.width = totalSplit > 0 ? `${(codeSec / totalSplit * 100).toFixed(1)}%` : '0%';
+        dom.splitBarVideo.style.width = totalSplit > 0 ? `${(videoSec / totalSplit * 100).toFixed(1)}%` : '0%';
+
+        // Tabs
+        $$('[data-telemetry-tab]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.telemetryTab === state.telemetryTab));
+        });
+        dom.telemetryMatrixView.style.display = state.telemetryTab === 'matrix' ? 'block' : 'none';
+        dom.telemetryLogView.style.display = state.telemetryTab === 'log' ? 'block' : 'none';
+
+        // 7-Day Hardware Dot-Matrix Chart
+        const days = [];
+        const dayNames = ['日', '一', '二', '三', '四', '五', '六'];
+        for (let offset = 6; offset >= 0; offset--) {
+          const d = new Date();
+          d.setDate(d.getDate() - offset);
+          const key = getDateKey(d);
+          const daySessions = state.sessions.filter((s) => s.dateKey === key);
+          const cMin = Math.round(daySessions.filter((s) => s.scene !== 'video').reduce((a, s) => a + (s.actualSec || 0), 0) / 60);
+          const vMin = Math.round(daySessions.filter((s) => s.scene === 'video').reduce((a, s) => a + (s.actualSec || 0), 0) / 60);
+          days.push({
+            key,
+            label: offset === 0 ? '今天' : `周${dayNames[d.getDay()]}`,
+            cMin,
+            vMin,
+            totalMin: cMin + vMin,
+            count: daySessions.length,
+            isToday: offset === 0
+          });
+        }
+
+        const maxMin = Math.max(120, ...days.map((d) => d.totalMin));
+        const CELLS = 8;
+
+        dom.matrixChart.innerHTML = days.map((d) => {
+          const totalFilled = d.totalMin > 0 ? Math.max(1, Math.min(CELLS, Math.round((d.totalMin / maxMin) * CELLS))) : 0;
+          let codeCells = d.totalMin > 0 ? Math.round((d.cMin / d.totalMin) * totalFilled) : 0;
+          let videoCells = totalFilled - codeCells;
+          if (d.cMin > 0 && codeCells === 0 && totalFilled > 0) { codeCells = 1; videoCells = Math.max(0, totalFilled - 1); }
+          if (d.vMin > 0 && videoCells === 0 && totalFilled > 1) { videoCells = 1; codeCells = totalFilled - 1; }
+
+          let cellsHtml = '';
+          for (let i = 0; i < CELLS; i++) {
+            if (i < codeCells) cellsHtml += '<span class="matrix-cell code"></span>';
+            else if (i < codeCells + videoCells) cellsHtml += '<span class="matrix-cell video"></span>';
+            else cellsHtml += '<span class="matrix-cell"></span>';
+          }
+
+          const tip = `${d.key} · 共 ${d.totalMin} 分钟（写代码 ${d.cMin}m / 剪视频 ${d.vMin}m · ${d.count} 轮）`;
+          return `
+            <div class="matrix-col ${d.isToday ? 'today' : ''}" title="${tip}">
+              <div class="matrix-stack">${cellsHtml}</div>
+              <span class="matrix-mins">${d.totalMin > 0 ? d.totalMin + 'm' : '·'}</span>
+              <span class="matrix-day">${d.label}</span>
+            </div>
+          `;
+        }).join('');
+
+        // Today Session Log
+        if (todaySessions.length === 0) {
+          dom.todayLogList.innerHTML = '<div class="empty-state" style="padding:16px;">今日尚无已结算的专注记录，跑完第一轮番茄后会记录在这里。</div>';
+        } else {
+          dom.todayLogList.innerHTML = todaySessions.map((s) => {
+            const totalM = Math.max(1, Math.round((s.actualSec || 0) / 60));
+            const otM = Math.round((s.overtimeSec || 0) / 60);
+            const range = `${formatClockHM(s.startedAt)}–${formatClockHM(s.endedAt)}`;
+            return `
+              <div class="log-row">
+                <div class="log-row-left">
+                  <span class="led ${s.scene === 'video' ? 'video' : 'code'}" style="width:7px;height:7px;" aria-hidden="true"></span>
+                  <span class="mono" style="color:var(--text-muted);font-size:11px;">${range}</span>
+                  <span class="log-title" title="${escapeHtml(s.taskTitle)}">${escapeHtml(s.taskTitle)}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                  <span class="mono" style="font-weight:700;">${totalM}m${otM > 0 ? ` (+${otM})` : ''}</span>
+                  <button type="button" class="icon-btn danger" data-del-session="${s.id}" title="删除此条记录" aria-label="删除专注记录">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function renderAll() {
+        renderTimer();
+        renderFocusSlot();
+        renderAudioRack();
+        renderTasks();
+        renderScratchpad();
+        renderTelemetry();
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* ========================================================================
+         TASK & TEMPLATE ACTIONS
+         ======================================================================== */
+      function addTask({ title, scene, estPomodoros, subtasks = [] }) {
+        const clean = title.trim();
+        if (!clean) return null;
+        const task = {
+          id: uid(),
+          title: clean,
+          scene: scene === 'video' ? 'video' : 'code',
+          estPomodoros: Math.max(1, Math.min(12, estPomodoros || 2)),
+          donePomodoros: 0,
+          completed: false,
+          expanded: subtasks.length > 0,
+          isSeed: false,
+          subtasks: subtasks.map((text) => ({ id: uid(), text, done: false })),
+          createdAt: Date.now()
+        };
+        state.tasks.unshift(task);
+        if (!state.activeTaskId) {
+          state.activeTaskId = task.id;
+        }
+        state.taskFilter = 'active';
+        saveState();
+        renderTasks();
+        renderFocusSlot();
+        return task;
+      }
+
+      function applyTemplate(tplKey) {
+        const tpl = WORKFLOW_TEMPLATES[tplKey];
+        if (!tpl) return;
+        const typedTitle = dom.newTaskTitle.value.trim();
+        const title = typedTitle || tpl.defaultTitle;
+        dom.newTaskTitle.value = '';
+
+        const created = addTask({
+          title,
+          scene: tpl.scene,
+          estPomodoros: tpl.estPomodoros,
+          subtasks: tpl.subtasks
+        });
+        if (created) {
+          // If current scene hides this task, switch to matching scene so user sees it immediately
+          if (state.activeScene !== 'all' && state.activeScene !== tpl.scene) {
+            switchScene(tpl.scene);
+          }
+          state.activeTaskId = created.id;
+          saveState();
+          renderTasks();
+          renderFocusSlot();
+          renderTimer();
+          showToast(`已套用模板「${title}」（含 ${tpl.subtasks.length} 个步骤）并设为当前焦点`);
+        }
+      }
+
+      function promptInlineTaskRename(taskId) {
+        const task = state.tasks.find((t) => t.id === taskId);
+        if (!task) return;
+        const cardTitle = document.querySelector(`[data-edit-title="${taskId}"]`);
+        if (!cardTitle) return;
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'hw-input';
+        input.value = task.title;
+        input.style.minHeight = '28px';
+        input.style.padding = '0 8px';
+        input.style.width = '240px';
+        input.style.maxWidth = '100%';
+
+        const commit = () => {
+          const val = input.value.trim();
+          if (val) {
+            task.title = val;
+            task.isSeed = false;
+            saveState();
+          }
+          renderTasks();
+          renderFocusSlot();
+          renderTimer();
+        };
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); commit(); }
+          if (e.key === 'Escape') { e.preventDefault(); renderTasks(); }
+        });
+        input.addEventListener('blur', commit);
+        cardTitle.replaceWith(input);
+        input.focus();
+        input.select();
+      }
+
+      /* ========================================================================
+         MODALS, SETTINGS & JSON BACKUP
+         ======================================================================== */
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === 'modal-settings') {
+          populateSettingsModal();
+        }
+        el.classList.add('open');
+        const firstFocusable = el.querySelector('input, button');
+        if (firstFocusable) firstFocusable.focus();
+      }
+
+      function closeModals() {
+        $$('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+        pendingImportData = null;
+        $('#import-preview').classList.remove('visible');
+        resetConfirmArmed = false;
+        $('#btn-reset-all').textContent = '重置全部数据';
+      }
+
+      function populateSettingsModal() {
+        const c = state.sceneConfigs.code;
+        const v = state.sceneConfigs.video;
+        $('#cfg-code-focus').value = c.focusMin;
+        $('#cfg-code-short').value = c.shortBreakMin;
+        $('#cfg-code-long').value = c.longBreakMin;
+        $('#cfg-code-interval').value = c.longBreakEvery;
+        $('#cfg-code-auto').checked = !!c.autoAdvance;
+
+        $('#cfg-video-focus').value = v.focusMin;
+        $('#cfg-video-short').value = v.shortBreakMin;
+        $('#cfg-video-long').value = v.longBreakMin;
+        $('#cfg-video-interval').value = v.longBreakEvery;
+        $('#cfg-video-auto').checked = !!v.autoAdvance;
+      }
+
+      function saveSettingsFromModal() {
+        const clamp = (val, min, max, fallback) => {
+          const n = parseInt(val, 10);
+          return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+        };
+
+        state.sceneConfigs.code.focusMin = clamp($('#cfg-code-focus').value, 1, 180, 50);
+        state.sceneConfigs.code.shortBreakMin = clamp($('#cfg-code-short').value, 1, 60, 10);
+        state.sceneConfigs.code.longBreakMin = clamp($('#cfg-code-long').value, 1, 90, 20);
+        state.sceneConfigs.code.longBreakEvery = clamp($('#cfg-code-interval').value, 2, 10, 4);
+        state.sceneConfigs.code.autoAdvance = $('#cfg-code-auto').checked;
+
+        state.sceneConfigs.video.focusMin = clamp($('#cfg-video-focus').value, 1, 180, 45);
+        state.sceneConfigs.video.shortBreakMin = clamp($('#cfg-video-short').value, 1, 60, 10);
+        state.sceneConfigs.video.longBreakMin = clamp($('#cfg-video-long').value, 1, 90, 20);
+        state.sceneConfigs.video.longBreakEvery = clamp($('#cfg-video-interval').value, 2, 10, 4);
+        state.sceneConfigs.video.autoAdvance = $('#cfg-video-auto').checked;
+
+        if (state.timer.status === 'idle') {
+          state.timer.plannedSec = getPhaseDurationSec(state.timer.phase, getEffectiveWorkScene());
+        }
+        saveState();
+        closeModals();
+        renderAll();
+        showToast('场景参数已保存');
+      }
+
+      function exportBackupJson() {
+        const payload = {
+          app: 'ChronoDeck Focus Workbench',
+          exportedAt: new Date().toISOString(),
+          data: state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `chronodeck-backup-${getDateKey()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`已导出备份 chronodeck-backup-${getDateKey()}.json`);
+      }
+
+      function handleImportFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            const data = parsed.data && parsed.data.version ? parsed.data : parsed;
+            if (!data || !Array.isArray(data.tasks) || !data.sceneConfigs) {
+              showToast('文件格式不匹配：不是有效的 ChronoDeck 备份');
+              return;
+            }
+            pendingImportData = data;
+            const taskCount = data.tasks.length;
+            const sessionCount = Array.isArray(data.sessions) ? data.sessions.length : 0;
+            const noteCount = Array.isArray(data.scratchpad) ? data.scratchpad.length : 0;
+            $('#import-summary').textContent = `已解析备份：${taskCount} 条任务、${sessionCount} 条专注流水、${noteCount} 条速记。请选择导入方式：`;
+            $('#import-preview').classList.add('visible');
+          } catch (_) {
+            showToast('JSON 解析失败，请检查备份文件是否完整');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function commitImport(mode) {
+        if (!pendingImportData) return;
+        if (mode === 'replace') {
+          const def = createDefaultState();
+          state = {
+            ...def,
+            ...pendingImportData,
+            hasSeedSamples: false,
+            timer: {
+              ...def.timer,
+              completedFocusCycles: pendingImportData.timer?.completedFocusCycles || 0,
+              plannedSec: getPhaseDurationSec('focus', pendingImportData.activeScene === 'video' ? 'video' : 'code')
+            }
+          };
+          showToast('已用备份覆盖本地全部数据');
+        } else {
+          // Merge by id without duplicating
+          const existingTaskIds = new Set(state.tasks.map((t) => t.id));
+          (pendingImportData.tasks || []).forEach((t) => {
+            if (!existingTaskIds.has(t.id)) state.tasks.push(t);
+          });
+          const existingSessionIds = new Set(state.sessions.map((s) => s.id));
+          (pendingImportData.sessions || []).forEach((s) => {
+            if (!existingSessionIds.has(s.id)) state.sessions.push(s);
+          });
+          state.sessions.sort((a, b) => (b.endedAt || 0) - (a.endedAt || 0));
+          const existingNoteIds = new Set(state.scratchpad.map((n) => n.id));
+          (pendingImportData.scratchpad || []).forEach((n) => {
+            if (!existingNoteIds.has(n.id)) state.scratchpad.push(n);
+          });
+          showToast('已合并导入备份记录');
+        }
+        saveState();
+        closeModals();
+        renderAll();
+      }
+
+      /* ========================================================================
+         EVENT LISTENERS
+         ======================================================================== */
+      function bindEvents() {
+        // Scene selector
+        $$('[data-scene-select]').forEach((btn) => {
+          btn.addEventListener('click', () => switchScene(btn.dataset.sceneSelect));
+        });
+
+        // Theme toggle
+        dom.btnTheme.addEventListener('click', () => {
+          state.theme = state.theme === 'aluminum' ? 'charcoal' : 'aluminum';
+          saveState();
+          renderTimer();
+          showToast(state.theme === 'charcoal' ? '已切换至深炭黑工作室模式' : '已切换至阳极氧化铝工业风');
+        });
+
+        // Zen Focus Mode toggle
+        const toggleZen = (forceVal) => {
+          const next = typeof forceVal === 'boolean' ? forceVal : !document.body.classList.contains('zen-mode');
+          document.body.classList.toggle('zen-mode', next);
+          dom.btnZen.classList.toggle('active-toggle', next);
+          dom.btnZen.setAttribute('aria-pressed', String(next));
+        };
+        dom.btnZen.addEventListener('click', () => toggleZen());
+
+        // Quick Scratchpad header button
+        const openScratchpadAndFocus = () => {
+          if (document.body.classList.contains('zen-mode')) toggleZen(false);
+          state.scratchExpanded = true;
+          saveState();
+          renderScratchpad();
+          dom.scratchText.focus();
+        };
+        $('#btn-quick-scratch').addEventListener('click', openScratchpadAndFocus);
+
+        // Settings & Help modals
+        $('#btn-settings').addEventListener('click', () => openModal('modal-settings'));
+        $('#btn-help').addEventListener('click', () => openModal('modal-help'));
+        $$('[data-close-modal]').forEach((btn) => {
+          btn.addEventListener('click', closeModals);
+        });
+        $$('.modal-backdrop').forEach((bg) => {
+          bg.addEventListener('click', (e) => {
+            if (e.target === bg) closeModals();
+          });
+        });
+
+        // Phase tabs
+        $$('[data-phase-select]').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            if (state.timer.status === 'overtime') {
+              finishFocusAndBreak(false);
+              if (tab.dataset.phaseSelect !== state.timer.phase) {
+                selectPhase(tab.dataset.phaseSelect, false);
+              }
+              return;
+            }
+            selectPhase(tab.dataset.phaseSelect, false);
+          });
+        });
+
+        // Quick duration presets
+        $$('[data-preset]').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const [f, s, l] = chip.dataset.preset.split(',').map(Number);
+            const scene = getEffectiveWorkScene();
+            const cfg = getSceneCfg(scene);
+            cfg.focusMin = f;
+            cfg.shortBreakMin = s;
+            cfg.longBreakMin = l;
+            if (state.timer.status === 'idle') {
+              state.timer.plannedSec = getPhaseDurationSec(state.timer.phase, scene);
+            }
+            saveState();
+            renderTimer();
+            showToast(`已应用 ${f}/${s} 预设到「${scene === 'video' ? '剪视频' : '写代码'}」场景`);
+          });
+        });
+        $('#btn-custom-preset').addEventListener('click', () => openModal('modal-settings'));
+
+        // Transport controls
+        dom.btnStartPause.addEventListener('click', () => {
+          if (state.timer.status === 'running' || state.timer.status === 'overtime') {
+            pauseTimer();
+          } else {
+            startTimer();
+          }
+        });
+
+        dom.btnReset.addEventListener('click', () => resetTimer(false));
+
+        dom.btnSkip.addEventListener('click', () => {
+          const t = state.timer;
+          if (t.phase === 'focus') {
+            if (t.status === 'overtime') {
+              // Finish and reset to idle focus without auto-starting break
+              const elapsedSec = Math.floor(getElapsedMs() / 1000);
+              recordCompletedFocusSession(Math.max(elapsedSec, t.plannedSec));
+              saveState();
+              renderTasks();
+              renderFocusSlot();
+              renderTelemetry();
+              resetTimer(true);
+            } else if (t.status === 'running' || t.status === 'paused') {
+              finishFocusAndBreak(false);
+            } else {
+              selectPhase('shortBreak', false);
+            }
+          } else {
+            selectPhase('focus', false);
+          }
+        });
+
+        dom.btnOvertimeFinish.addEventListener('click', () => finishFocusAndBreak(true));
+
+        // Focus slot delegation
+        dom.focusSlotContainer.addEventListener('click', (e) => {
+          if (e.target.closest('#btn-unbind-focus')) {
+            state.activeTaskId = null;
+            saveState();
+            renderFocusSlot();
+            renderTasks();
+            renderTimer();
+          }
+        });
+        dom.focusSlotContainer.addEventListener('change', (e) => {
+          const subId = e.target.dataset?.focusSubtask;
+          if (!subId) return;
+          const task = state.tasks.find((t) => t.id === state.activeTaskId);
+          if (!task) return;
+          const sub = (task.subtasks || []).find((s) => s.id === subId);
+          if (sub) {
+            sub.done = e.target.checked;
+            saveState();
+            renderFocusSlot();
+            renderTasks();
+          }
+        });
+
+        // Audio Rack
+        $$('[data-alert-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mode = btn.dataset.alertMode;
+            const cfg = getSceneCfg(getEffectiveWorkScene());
+            cfg.alertMode = mode;
+            saveState();
+            renderAudioRack();
+            if (mode !== 'visual') audio.playAlert(mode);
+          });
+        });
+
+        $$('[data-ambient-type]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const type = btn.dataset.ambientType;
+            const cfg = getSceneCfg(getEffectiveWorkScene());
+            cfg.ambientType = type;
+            videoAutoMutedAmbient = false;
+            audio.setMuted(false);
+            audio.startAmbient(type, cfg.ambientVolume);
+            saveState();
+            renderAudioRack();
+          });
+        });
+
+        dom.btnForceAmbient.addEventListener('click', () => {
+          const fallback = savedCodeAmbientBeforeVideo !== 'off' ? savedCodeAmbientBeforeVideo : 'brown';
+          state.sceneConfigs.video.ambientType = fallback;
+          videoAutoMutedAmbient = false;
+          audio.setMuted(false);
+          audio.startAmbient(fallback, state.sceneConfigs.video.ambientVolume);
+          saveState();
+          renderAudioRack();
+        });
+
+        dom.ambientVolume.addEventListener('input', () => {
+          const vol = parseInt(dom.ambientVolume.value, 10);
+          const cfg = getSceneCfg(getEffectiveWorkScene());
+          cfg.ambientVolume = vol;
+          if (audio.muted && vol > 0) audio.setMuted(false);
+          audio.setVolume(vol);
+          saveState();
+          renderAudioRack();
+        });
+
+        dom.btnAmbientMute.addEventListener('click', () => {
+          audio.setMuted(!audio.muted);
+          renderAudioRack();
+        });
+
+        $('#btn-test-alert').addEventListener('click', () => {
+          const cfg = getSceneCfg(getEffectiveWorkScene());
+          if (cfg.alertMode === 'visual') {
+            flashChassis();
+            showToast('当前为仅视觉提醒模式（已演示边框光效）');
+          } else {
+            audio.playAlert(cfg.alertMode);
+            flashChassis();
+          }
+        });
+
+        dom.btnNotifyPerm.addEventListener('click', () => {
+          if (!('Notification' in window)) {
+            showToast('当前浏览器不支持系统通知，已自动使用标签页闪烁提醒');
+            return;
+          }
+          if (Notification.permission === 'granted') {
+            sendDesktopNotification('ChronoDeck 测试通知', '桌面通知工作正常！');
+            return;
+          }
+          Notification.requestPermission().then((perm) => {
+            renderAudioRack();
+            if (perm === 'granted') {
+              showToast('桌面通知已启用');
+            } else {
+              showToast('未获通知权限（本地 file:// 可能受浏览器限制，将使用标题闪烁兜底）');
+            }
+          }).catch(() => {
+            showToast('浏览器限制了本地文件通知权限，将使用标题闪烁与提示音兜底');
+          });
+        });
+
+        // Task add form & stepper
+        $('#est-minus').addEventListener('click', () => {
+          estInputValue = Math.max(1, estInputValue - 1);
+          dom.estValue.textContent = `${estInputValue} 番`;
+        });
+        $('#est-plus').addEventListener('click', () => {
+          estInputValue = Math.min(12, estInputValue + 1);
+          dom.estValue.textContent = `${estInputValue} 番`;
+        });
+
+        dom.taskAddForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = dom.newTaskTitle.value.trim();
+          if (!title) return;
+          const scene = dom.newTaskScene.value;
+          const created = addTask({ title, scene, estPomodoros: estInputValue });
+          dom.newTaskTitle.value = '';
+          if (created && state.activeScene !== 'all' && state.activeScene !== scene) {
+            showToast(`已添加到「${scene === 'video' ? '剪视频' : '写代码'}」队列`);
+          }
+        });
+
+        // Templates
+        $$('[data-template]').forEach((btn) => {
+          btn.addEventListener('click', () => applyTemplate(btn.dataset.template));
+        });
+
+        // Clear seed samples
+        $('#btn-clear-seed').addEventListener('click', () => {
+          state.tasks = state.tasks.filter((t) => !t.isSeed);
+          state.scratchpad = state.scratchpad.filter((s) => !s.isSeed);
+          state.hasSeedSamples = false;
+          if (!state.tasks.some((t) => t.id === state.activeTaskId)) {
+            state.activeTaskId = state.tasks[0]?.id || null;
+          }
+          saveState();
+          renderAll();
+          showToast('已清空示例任务与示例速记');
+        });
+
+        // Task status filter
+        $$('[data-task-filter]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.taskFilter = btn.dataset.taskFilter;
+            saveState();
+            renderTasks();
+          });
+        });
+
+        // Task list event delegation
+        dom.taskList.addEventListener('click', (e) => {
+          const toggleBtn = e.target.closest('[data-toggle-task]');
+          if (toggleBtn) {
+            const task = state.tasks.find((t) => t.id === toggleBtn.dataset.toggleTask);
+            if (!task) return;
+            task.completed = !task.completed;
+            task.completedAt = task.completed ? Date.now() : null;
+            if (task.completed && state.activeTaskId === task.id) {
+              const nextActive = state.tasks.find((t) => !t.completed && (state.activeScene === 'all' || t.scene === state.activeScene));
+              state.activeTaskId = nextActive ? nextActive.id : null;
+            }
+            saveState();
+            renderTasks();
+            renderFocusSlot();
+            renderTimer();
+            return;
+          }
+
+          const bindBtn = e.target.closest('[data-bind-task]');
+          if (bindBtn) {
+            const id = bindBtn.dataset.bindTask;
+            state.activeTaskId = state.activeTaskId === id ? null : id;
+            saveState();
+            renderTasks();
+            renderFocusSlot();
+            renderTimer();
+            return;
+          }
+
+          const expBtn = e.target.closest('[data-expand-task]');
+          if (expBtn) {
+            const task = state.tasks.find((t) => t.id === expBtn.dataset.expandTask);
+            if (task) {
+              task.expanded = !task.expanded;
+              saveState();
+              renderTasks();
+            }
+            return;
+          }
+
+          const moveBtn = e.target.closest('[data-move-task]');
+          if (moveBtn) {
+            const [id] = moveBtn.dataset.moveTask.split(':');
+            const idx = state.tasks.findIndex((t) => t.id === id);
+            if (idx > 0) {
+              const [item] = state.tasks.splice(idx, 1);
+              state.tasks.splice(idx - 1, 0, item);
+              saveState();
+              renderTasks();
+            }
+            return;
+          }
+
+          const editBtn = e.target.closest('[data-edit-btn]');
+          if (editBtn) {
+            promptInlineTaskRename(editBtn.dataset.editBtn);
+            return;
+          }
+
+          const delBtn = e.target.closest('[data-del-task]');
+          if (delBtn) {
+            const id = delBtn.dataset.delTask;
+            state.tasks = state.tasks.filter((t) => t.id !== id);
+            if (state.activeTaskId === id) {
+              state.activeTaskId = state.tasks.find((t) => !t.completed)?.id || null;
+            }
+            saveState();
+            renderTasks();
+            renderFocusSlot();
+            renderTimer();
+            return;
+          }
+
+          const delSub = e.target.closest('[data-del-sub]');
+          if (delSub) {
+            const [taskId, subId] = delSub.dataset.delSub.split(':');
+            const task = state.tasks.find((t) => t.id === taskId);
+            if (task) {
+              task.subtasks = (task.subtasks || []).filter((s) => s.id !== subId);
+              saveState();
+              renderTasks();
+              renderFocusSlot();
+            }
+            return;
+          }
+
+          const addSubBtn = e.target.closest('[data-add-sub-btn]');
+          if (addSubBtn) {
+            const taskId = addSubBtn.dataset.addSubBtn;
+            const input = dom.taskList.querySelector(`[data-add-sub-input="${taskId}"]`);
+            const text = input?.value.trim();
+            if (!text) return;
+            const task = state.tasks.find((t) => t.id === taskId);
+            if (task) {
+              task.subtasks = task.subtasks || [];
+              task.subtasks.push({ id: uid(), text, done: false });
+              saveState();
+              renderTasks();
+              renderFocusSlot();
+            }
+          }
+        });
+
+        dom.taskList.addEventListener('dblclick', (e) => {
+          const titleEl = e.target.closest('[data-edit-title]');
+          if (titleEl) promptInlineTaskRename(titleEl.dataset.editTitle);
+        });
+
+        dom.taskList.addEventListener('change', (e) => {
+          const toggleSub = e.target.dataset?.toggleSub;
+          if (!toggleSub) return;
+          const [taskId, subId] = toggleSub.split(':');
+          const task = state.tasks.find((t) => t.id === taskId);
+          const sub = task?.subtasks?.find((s) => s.id === subId);
+          if (sub) {
+            sub.done = e.target.checked;
+            saveState();
+            renderTasks();
+            renderFocusSlot();
+          }
+        });
+
+        dom.taskList.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && e.target.dataset?.addSubInput) {
+            e.preventDefault();
+            const taskId = e.target.dataset.addSubInput;
+            const text = e.target.value.trim();
+            if (!text) return;
+            const task = state.tasks.find((t) => t.id === taskId);
+            if (task) {
+              task.subtasks = task.subtasks || [];
+              task.subtasks.push({ id: uid(), text, done: false });
+              saveState();
+              renderTasks();
+              renderFocusSlot();
+              const nextInput = dom.taskList.querySelector(`[data-add-sub-input="${taskId}"]`);
+              if (nextInput) nextInput.focus();
+            }
+          }
+        });
+
+        // Scratchpad toggle & actions
+        const toggleScratchpad = () => {
+          state.scratchExpanded = !state.scratchExpanded;
+          saveState();
+          renderScratchpad();
+          if (state.scratchExpanded) dom.scratchText.focus();
+        };
+        dom.scratchHeader.addEventListener('click', toggleScratchpad);
+        dom.scratchHeader.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleScratchpad();
+          }
+        });
+
+        $('#btn-insert-elapsed').addEventListener('click', () => {
+          const elapsedSec = Math.floor(getElapsedMs() / 1000);
+          dom.scratchTc.value = formatMMSS(elapsedSec);
+          dom.scratchText.focus();
+        });
+
+        dom.scratchForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const text = dom.scratchText.value.trim();
+          if (!text) return;
+          const tc = dom.scratchTc.value.trim();
+          state.scratchpad.unshift({
+            id: uid(),
+            timecode: tc,
+            text,
+            scene: getEffectiveWorkScene(),
+            isSeed: false,
+            createdAt: Date.now()
+          });
+          dom.scratchText.value = '';
+          dom.scratchTc.value = '';
+          saveState();
+          renderScratchpad();
+        });
+
+        dom.scratchList.addEventListener('click', (e) => {
+          const toTaskBtn = e.target.closest('[data-scratch-to-task]');
+          if (toTaskBtn) {
+            const id = toTaskBtn.dataset.scratchToTask;
+            const note = state.scratchpad.find((n) => n.id === id);
+            if (!note) return;
+            const title = note.timecode ? `[${note.timecode}] ${note.text}` : note.text;
+            addTask({ title, scene: note.scene || getEffectiveWorkScene(), estPomodoros: 1 });
+            state.scratchpad = state.scratchpad.filter((n) => n.id !== id);
+            saveState();
+            renderScratchpad();
+            showToast('已将速记转为正式任务');
+            return;
+          }
+
+          const delBtn = e.target.closest('[data-del-scratch]');
+          if (delBtn) {
+            state.scratchpad = state.scratchpad.filter((n) => n.id !== delBtn.dataset.delScratch);
+            saveState();
+            renderScratchpad();
+          }
+        });
+
+        // Telemetry tabs & session log delete
+        $$('[data-telemetry-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.telemetryTab = btn.dataset.telemetryTab;
+            saveState();
+            renderTelemetry();
+          });
+        });
+
+        dom.todayLogList.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-del-session]');
+          if (!delBtn) return;
+          state.sessions = state.sessions.filter((s) => s.id !== delBtn.dataset.delSession);
+          saveState();
+          renderTelemetry();
+          showToast('已删除该条专注流水');
+        });
+
+        // Settings & Backup Modal controls
+        $('#btn-save-settings').addEventListener('click', saveSettingsFromModal);
+        $('#btn-export-json').addEventListener('click', exportBackupJson);
+        $('#btn-import-trigger').addEventListener('click', () => $('#import-file-input').click());
+        $('#import-file-input').addEventListener('change', (e) => {
+          handleImportFile(e.target.files?.[0]);
+          e.target.value = '';
+        });
+        $('#btn-import-merge').addEventListener('click', () => commitImport('merge'));
+        $('#btn-import-replace').addEventListener('click', () => commitImport('replace'));
+        $('#btn-import-cancel').addEventListener('click', () => {
+          pendingImportData = null;
+          $('#import-preview').classList.remove('visible');
+        });
+
+        $('#btn-clear-completed').addEventListener('click', () => {
+          const before = state.tasks.length;
+          state.tasks = state.tasks.filter((t) => !t.completed);
+          saveState();
+          renderTasks();
+          showToast(`已清理 ${before - state.tasks.length} 条已完成任务`);
+        });
+
+        $('#btn-reset-all').addEventListener('click', () => {
+          if (!resetConfirmArmed) {
+            resetConfirmArmed = true;
+            $('#btn-reset-all').textContent = '再点一次确认清空';
+            clearTimeout(resetConfirmTimer);
+            resetConfirmTimer = setTimeout(() => {
+              resetConfirmArmed = false;
+              $('#btn-reset-all').textContent = '重置全部数据';
+            }, 4000);
+            return;
+          }
+          localStorage.removeItem(STORAGE_KEY);
+          audio.stopAmbient();
+          state = createDefaultState();
+          saveState();
+          closeModals();
+          renderAll();
+          showToast('已重置为初始出厂状态');
+        });
+
+        // Visibility change instant wall-clock sync
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            handleTimerTick();
+            renderTimer();
+          }
+        });
+
+        // Global Keyboard Shortcuts (Input-Safe)
+        document.addEventListener('keydown', (e) => {
+          const tag = (e.target.tagName || '').toLowerCase();
+          const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
+          const modalOpen = !!document.querySelector('.modal-backdrop.open');
+
+          if (e.key === 'Escape') {
+            if (isTyping) {
+              e.target.blur();
+            } else if (modalOpen) {
+              closeModals();
+            } else if (document.body.classList.contains('zen-mode')) {
+              toggleZen(false);
+            }
+            return;
+          }
+
+          if (isTyping || modalOpen || e.ctrlKey || e.metaKey || e.altKey) return;
+
+          if (e.code === 'Space') {
+            e.preventDefault();
+            dom.btnStartPause.click();
+          } else if (e.key === 'Enter' && state.timer.status === 'overtime') {
+            e.preventDefault();
+            finishFocusAndBreak(true);
+          } else if (e.key === '1') {
+            switchScene('code');
+          } else if (e.key === '2') {
+            switchScene('video');
+          } else if (e.key === '3') {
+            switchScene('all');
+          } else if (e.key.toLowerCase() === 'r') {
+            resetTimer(false);
+          } else if (e.key.toLowerCase() === 'z') {
+            toggleZen();
+          } else if (e.key.toLowerCase() === 't') {
+            dom.btnTheme.click();
+          } else if (e.key.toLowerCase() === 'n') {
+            e.preventDefault();
+            if (document.body.classList.contains('zen-mode')) toggleZen(false);
+            dom.newTaskTitle.focus();
+          } else if (e.key.toLowerCase() === 'q') {
+            e.preventDefault();
+            openScratchpadAndFocus();
+          } else if (e.key.toLowerCase() === 'm') {
+            dom.btnAmbientMute.click();
+          } else if (e.key.toLowerCase() === 's') {
+            e.preventDefault();
+            openModal('modal-settings');
+          } else if (e.key === '?' || (e.shiftKey && e.key === '/')) {
+            e.preventDefault();
+            openModal('modal-help');
+          }
+        });
+      }
+
+      /* ========================================================================
+         BOOT SEQUENCE
+         ======================================================================== */
+      buildDialTicks();
+      dom.newTaskScene.value = getEffectiveWorkScene();
+      bindEvents();
+      handleTimerTick();
+      renderAll();
+
+      // Wall-clock 250ms tick loop for zero drift and snappy transitions
+      tickInterval = setInterval(handleTimerTick, 250);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# OS & Explorer
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local temp / backups
+*.bak
+*.tmp
+*.log
